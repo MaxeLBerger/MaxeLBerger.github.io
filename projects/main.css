@@ -37,13 +37,13 @@ html[data-color-scheme="light"][data-project-theme="soundoflvke"] { --proj-accen
 [data-project-theme="shookroko"] { --proj-accent: #a3e635; --proj-on-accent: #0b0d14; }
 html[data-color-scheme="light"][data-project-theme="shookroko"] { --proj-accent: #456f0d; }
 
-[data-project-theme="medieval"] { --proj-accent: #f28b8b; --proj-on-accent: #ffffff; }
+[data-project-theme="medieval"] { --proj-accent: #f28b8b; --proj-on-accent: #0b0d14; }
 html[data-color-scheme="light"][data-project-theme="medieval"] { --proj-accent: #a31515; }
 
 [data-project-theme="dogkennel"] { --proj-accent: #2dd4bf; --proj-on-accent: #0b0d14; }
 html[data-color-scheme="light"][data-project-theme="dogkennel"] { --proj-accent: #0a6259; }
 
-[data-project-theme="danielbrecheis"] { --proj-accent: #7ea8f8; --proj-on-accent: #ffffff; }
+[data-project-theme="danielbrecheis"] { --proj-accent: #7ea8f8; --proj-on-accent: #0b0d14; }
 html[data-color-scheme="light"][data-project-theme="danielbrecheis"] { --proj-accent: #1e40af; }
 
 [data-project-theme="kayaseeds"] { --proj-accent: #34d399; --proj-on-accent: #0b0d14; }
@@ -55,7 +55,7 @@ html[data-color-scheme="light"][data-project-theme="jkentertainment"] { --proj-a
 [data-project-theme="albert"] { --proj-accent: #7bc96f; --proj-on-accent: #0b0d14; }
 html[data-color-scheme="light"][data-project-theme="albert"] { --proj-accent: #276b30; }
 
-[data-project-theme="senihelp24"] { --proj-accent: #38bdf8; --proj-on-accent: #ffffff; }
+[data-project-theme="senihelp24"] { --proj-accent: #38bdf8; --proj-on-accent: #0b0d14; }
 html[data-color-scheme="light"][data-project-theme="senihelp24"] { --proj-accent: #0b5f78; }
 
 /* ─────────────────────────────────────────────
