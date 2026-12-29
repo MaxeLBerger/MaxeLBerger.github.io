@@ -1,76 +1,109 @@
 <!DOCTYPE html>
-<html lang="de" data-color-scheme="dark" data-project-theme="imkerei">
+<html lang="de" data-color-scheme="light" data-project-theme="imkerei">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Imkerei Feuerstein: MVP einer Relaunch-Website mit Astro | Maximilian Haak</title>
     <meta name="description" content="MVP einer Relaunch-Website mit Astro für die Familienimkerei Feuerstein aus Elchingen: 122 statisch erzeugte Seiten, 103 Produkte mit Suche und Filter, Galerie und FAQ.">
     <meta name="author" content="Maximilian Haak">
-    <link rel="icon" href="../assets/img/favicons/faviconwhitegreen.png" type="image/png">
-    <link rel="stylesheet" href="../assets/css/main.css?v=20261114-art2">
-    <link rel="stylesheet" href="main.css?v=20261021-lean">
+    <script>
+        try {
+            if (localStorage.getItem('color-scheme') === 'dark') document.documentElement.dataset.colorScheme = 'dark';
+        } catch { /* Storage is optional. */ }
+    </script>
+    <link rel="icon" href="../assets/img/favicons/mh.svg">
+    <link rel="stylesheet" href="../assets/css/main.css?v=20261229-berge">
+    <link rel="stylesheet" href="main.css?v=20261229-berge">
+    <script src="../assets/js/projects-i18n.js?v=20261229-berge" defer></script>
+    <script defer src="../assets/js/main.js?v=20261229-berge"></script>
 </head>
-<body>
-    <nav id="navbar" aria-label="Hauptnavigation">
-        <div class="nav-container">
-            <a href="../index.html" class="nav-logo" aria-label="Startseite">
-                <span class="logo-text">Maximilian&#160;<span class="logo-accent">Haak</span></span>
-            </a>
-            <div class="nav-links" id="navLinks">
-                <a href="../index.html#projects" data-i18n="nav.portfolio">Portfolio</a>
+<body id="top">
+    <a class="skip" href="#content" data-i18n="skip">Zum Inhalt</a>
+    <header id="navbar">
+        <div class="wrap bar">
+            <a class="logo" href="../index.html#hero" aria-label="Maximilian Haak"><svg viewBox="49 9 420 420" aria-hidden="true"><use href="../assets/img/favicons/mh.svg#mark"/></svg></a>
+            <nav id="navLinks" aria-label="Hauptnavigation" data-i18n-aria-label="nav.label">
+                <a href="../index.html#hero" data-i18n="nav.home">Start</a>
+                <a href="../index.html#projects" aria-current="location" data-i18n="nav.portfolio">Projekte</a>
                 <a href="../index.html#about" data-i18n="nav.about">Über mich</a>
-                <a href="../index.html#skills" data-i18n="nav.tech">Tech Stack</a>
+                <a href="../index.html#skills">Tech Stack</a>
                 <a href="../index.html#services" data-i18n="nav.services">Leistungen</a>
-                <a href="../index.html#contact" data-i18n="nav.contact">Kontakt</a>
-            </div>
-            <div class="nav-actions">
-                <button id="langToggle" class="btn-icon" aria-label="Sprache wechseln" title="EN / DE">
-                    <span class="lang-label">EN</span>
+            </nav>
+            <div class="actions">
+                <button id="langToggle" aria-label="Switch to English"><span class="lang-label">EN</span></button>
+                <button id="themeToggle" aria-label="Farbschema wechseln" data-i18n-aria-label="theme">
+                    <svg class="moon" viewBox="0 0 24 24"><path d="M20.9 13A9 9 0 0 1 11 3.1a9 9 0 1 0 9.9 9.9Z"/></svg>
+                    <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5"/></svg>
                 </button>
-                <button id="themeToggle" class="btn-icon" aria-label="Theme wechseln">
-                    <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-                    <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-                </button>
-                <button class="menu-toggle" id="menuToggle" aria-label="Menü öffnen" aria-expanded="false">
-                    <span class="bar"></span>
-                    <span class="bar"></span>
-                    <span class="bar"></span>
-                </button>
+                <a href="../index.html#contact" class="pill"><span data-i18n="nav.contact">Kontakt</span> <svg viewBox="0 0 24 24" class="ne" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+                <button id="menuToggle" aria-label="Menü" data-i18n-aria-label="menu" aria-controls="navLinks" aria-expanded="false"><span></span><span></span></button>
             </div>
         </div>
-    </nav>
+    </header>
 
-    <main class="project-page">
+    <main id="content" class="project-page">
         <section class="project-hero">
             <div class="container">
                 <a href="../index.html#projects" class="back-link" data-i18n="projekt.imkerei.hero.zurueck">Zurück zu den Projekten</a>
 
-                <p class="section-tag" data-i18n="projekt.imkerei.hero.label">Kundenprojekt · MVP, Livegang in Vorbereitung</p>
+                <p class="section-tag" data-i18n="projekt.imkerei.hero.label">Kundenprojekt · Website mit Shop</p>
 
                 <h1 class="project-title">
                     <span class="title-line" data-i18n="projekt.imkerei.hero.titel1">Imkerei</span>
                     <span class="title-line title-line--accent" data-i18n="projekt.imkerei.hero.titel2">Feuerstein</span>
                 </h1>
 
-                <p class="project-tagline" data-i18n="projekt.imkerei.hero.lead">MVP: Relaunch-Website mit Shop-Oberfläche für die Familienimkerei Feuerstein aus Elchingen. 122 statisch erzeugte Seiten, 103 Produkte mit Suche und Filter, Warenkorb, Galerie und FAQ. Der Livegang mit angebundenem Bestellsystem ist in Vorbereitung.</p>
+                <p class="project-tagline" data-i18n="projekt.imkerei.hero.lead">Wie bringt man das Sortiment einer Familienimkerei ins Netz? Für die Imkerei Feuerstein aus Elchingen habe ich eine neue Website mit Produktsuche und Warenkorb entwickelt. Mit dem Regler kannst du meinen Entwurf mit der bisherigen Website vergleichen.</p>
 
                 <div class="project-actions">
-                    <a href="https://imkerei-feuerstein.vercel.app/" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="projekt.imkerei.hero.cta1">MVP ansehen</a>
-                    <a href="../index.html#contact" class="btn btn-outline" data-i18n="projekt.imkerei.hero.cta2">Ihr Projekt starten</a>
+                    <a href="https://imkerei-feuerstein.vercel.app/" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="projekt.imkerei.hero.cta1">Demo ansehen</a>
+                    <a href="../index.html#contact" class="btn btn-outline" data-i18n="projekt.imkerei.hero.cta2">Projekt besprechen</a>
                 </div>
 
-                <div class="project-screenshot">
-                    <img src="../assets/img/projects/imkerei-feuerstein.webp" alt="Startseite der MVP-Demo der Imkerei Feuerstein mit dem Imkermeister vor Bienenstöcken und Honiggläsern" data-i18n-alt="projekt.imkerei.hero.shotAlt" width="1600" height="800" loading="eager" decoding="async">
+                <div class="project-screenshot comparison">
+                    <img src="../assets/img/projects/imkerei-vorher.webp" width="1440" height="900" loading="lazy" alt="Bisherige Startseite der Imkerei Feuerstein mit drei Textspalten und orangefarbener Navigation" data-i18n-alt="compare.before">
+                    <span class="compare-old" data-i18n="compare.old">Bisherige Website</span>
+                    <div class="compare-new">
+                        <img src="../assets/img/projects/imkerei-nachher.webp" width="1440" height="900" loading="lazy" alt="Mein Entwurf mit dem Imker, seinen Honiggläsern und dem Einstieg zum Shop" data-i18n-alt="compare.after">
+                        <span data-i18n="compare.new">Mein Entwurf</span>
+                    </div>
+                    <div class="compare-handle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg></div>
+                    <input type="range" min="0" max="100" value="55" aria-label="Website vergleichen. Links mein Entwurf, rechts die bisherige Website." data-i18n-aria-label="compare.label">
                 </div>
+                <dl class="case-numbers">
+                    <div><dt data-i18n="projekt.imkerei.products">Produkte im Shop</dt><dd>103</dd></div>
+                    <div><dt data-i18n="projekt.imkerei.photos">Galeriebilder</dt><dd>128</dd></div>
+                    <div><dt data-i18n="projekt.imkerei.questions">Fragen mit Antworten</dt><dd>45</dd></div>
+                </dl>
             </div>
         </section>
 
         <div class="project-content">
             <section class="project-section">
                 <p class="section-tag" data-i18n="projekt.imkerei.ueber.label">Über das Projekt</p>
-                <h2 class="section-title" data-i18n="projekt.imkerei.ueber.titel">Tradition trifft Moderne</h2>
-                <p class="section-text" data-i18n="projekt.imkerei.ueber.text1">Die Familienimkerei Feuerstein aus Elchingen gibt es seit über 40 Jahren. Für den Relaunch ihrer Website ist von Januar bis März 2026 ein MVP entstanden: eine neue, statisch erzeugte Website mit Shop-Oberfläche, Fotogalerie und vielen Informationen rund um Honig und Bienenprodukte.</p>
+                <h2 class="section-title" data-i18n="projekt.imkerei.ueber.titel">Vom Bienenstock zum Warenkorb</h2>
+                <p class="section-text" data-i18n="projekt.imkerei.ueber.text1">Die Familie Feuerstein imkert seit über 40 Jahren. Von Januar bis März 2026 habe ich die Website neu aufgebaut. Neben den Produkten zeigt die Seite den Alltag in der Imkerei und beantwortet Fragen zu Honig und Bienenprodukten.</p>
                 <p class="section-text" data-i18n="projekt.imkerei.ueber.text2">Der MVP läuft als Demo auf Vercel. Kontakt-, Gästebuch- und Bestellformular sind im Frontend fertig, die Anbindung an den Server folgt. Bis zum Livegang auf der Kundendomain sind noch keine Bestellungen möglich.</p>
+            </section>
+
+            <section class="project-section">
+                <p class="section-tag" data-i18n="projekt.imkerei.handy.label">Auf dem Handy</p>
+                <h2 class="section-title" data-i18n="projekt.imkerei.handy.titel">Drei Schritte bis zum Warenkorb</h2>
+                <p class="section-text" data-i18n="projekt.imkerei.handy.text">Jede Ansicht habe ich auch für das Handy gestaltet. So geht es in drei Schritten vom Einstieg zum passenden Honig.</p>
+                <div class="phone-views">
+                    <figure>
+                        <img src="../assets/img/projects/imkerei-handy-start.webp" width="640" height="1385" loading="lazy" alt="Handyansicht der Startseite mit dem Imker vor seinen Bienenstöcken" data-i18n-alt="projekt.imkerei.handy.a1">
+                        <figcaption data-i18n="projekt.imkerei.handy.b1">Ankommen: Der Imker stellt sich vor.</figcaption>
+                    </figure>
+                    <figure>
+                        <img src="../assets/img/projects/imkerei-handy-filter.webp" width="640" height="1385" loading="lazy" alt="Handyansicht des Shops mit Filter, Sortierung und 103 Produkten" data-i18n-alt="projekt.imkerei.handy.a2">
+                        <figcaption data-i18n="projekt.imkerei.handy.b2">Finden: 103 Produkte filtern und sortieren.</figcaption>
+                    </figure>
+                    <figure>
+                        <img src="../assets/img/projects/imkerei-handy-produkt.webp" width="640" height="1385" loading="lazy" alt="Handyansicht einer Produktkarte mit Akazienhonig, Preis und Warenkorb-Knopf" data-i18n-alt="projekt.imkerei.handy.a3">
+                        <figcaption data-i18n="projekt.imkerei.handy.b3">Auswählen: Sorte und Preis auf einen Blick.</figcaption>
+                    </figure>
+                </div>
             </section>
 
             <section class="project-section">
@@ -119,7 +152,7 @@
 
             <section class="project-section project-outro">
                 <h2 data-i18n="projekt.imkerei.outro.titel">Auch Lust auf eine neue Website?</h2>
-                <p data-i18n="projekt.imkerei.outro.text">Werfen Sie einen Blick in den MVP der Imkerei Feuerstein, oder starten Sie Ihr eigenes Projekt.</p>
+                <p data-i18n="projekt.imkerei.outro.text">Erzähl mir, was du anbietest und wie deine Kunden dich heute finden. Dann schauen wir gemeinsam, was deine neue Website leisten soll.</p>
                 <div class="project-actions">
                     <a href="https://imkerei-feuerstein.vercel.app/" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="projekt.imkerei.outro.cta1">Demo ansehen</a>
                     <a href="../index.html#contact" class="btn btn-outline" data-i18n="projekt.imkerei.outro.cta2">Projekt anfragen</a>
@@ -128,19 +161,11 @@
         </div>
     </main>
 
-    <footer class="site-footer">
-        <div class="container">
-            <div class="footer-content">
-                <p>&copy; 2026 Maximilian Haak</p>
-                <div class="footer-links">
-                    <a href="../impressum.html">Impressum</a>
-                    <a href="../datenschutz.html">Datenschutz</a>
-                </div>
-            </div>
-        </div>
+    <footer class="wrap">
+        <span>© Maximilian Haak</span>
+        <a href="../impressum.html" data-i18n="footer.impressum">Impressum</a>
+        <a href="../datenschutz.html" data-i18n="footer.datenschutz">Datenschutz</a>
+        <a class="top" href="#top" aria-label="Nach oben" data-i18n-aria-label="top"><svg viewBox="0 0 24 24" class="up" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
     </footer>
-
-    <script src="../assets/js/projects-i18n.js?v=20261021-lean" defer></script>
-    <script src="../assets/js/main.js?v=20261114-hero2" defer></script>
 </body>
 </html>

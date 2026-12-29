@@ -1,4167 +1,1009 @@
-/* Inter v4.1, SIL Open Font License; served locally. */
 @font-face {
-    font-family: 'Inter';
-    font-style: normal;
+    font-family: Inter;
+    src: url(../fonts/InterVariable-subset.woff2) format("woff2");
     font-weight: 100 900;
     font-display: swap;
-    src: url('../fonts/InterVariable-subset.woff2') format('woff2');
 }
-
-/* ═══════════════════════════════════════════════
-   DESIGN TOKENS
-   ═══════════════════════════════════════════════ */
 :root {
-    /* Theme colors (RGB triplets for rgba usage) */
-    --theme-primary: 6, 182, 212;
-    --theme-secondary: 139, 92, 246;
-    --theme-accent: 59, 130, 246;
-    --theme-gradient-start: #22d3ee;
-    --theme-gradient-mid: #3b82f6;
-    --theme-gradient-end: #a855f7;
-    /* Text that sits ON the theme colour (filled primary button) in DARK
-       mode. Every theme block below picks the variant that clears 4.5:1
-       against its own --theme-primary, instead of assuming the theme is
-       always light enough for near-black type. Light mode does not read
-       this token: there the fill is --accent-ink, which is dark in every
-       theme, so --on-accent is simply #ffffff. */
-    --theme-on-primary: #0a0a0f;
-    --theme-transition: 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-
-    /* Semantische Akzent-Ebene. Alles, was Bedeutung traegt (Text, Kontur,
-       gefuellte Flaeche), liest --accent statt --theme-primary. Im Dark mode
-       ist das dieselbe Farbe; im Light mode zeigt --accent auf --accent-ink,
-       die abgedunkelte Variante desselben Farbtons. --glow-alpha daempft
-       reine Deko (Radial-Glows, Gradienten), die hell sonst als Fleck lesen. */
-    --accent: var(--theme-primary);
-    --on-accent: var(--theme-on-primary);
-    --glow-alpha: 1;
-    /* Light-Variante des Basisthemas. Jeder [data-project-theme]-Block bringt
-       seine eigene mit; im Dark mode wird sie nie gelesen. */
-    --accent-ink: 4, 120, 140;
-    /* Die Gegenrichtung: helle Stufe desselben Farbtons fuer den dunklen
-       Fotogrund. Gilt nur in der transparenten Navbar ueber dem Hero auf
-       dem Handy, in beiden Schemata: dort steht --accent fuer Logo und
-       Knoepfe auf dieser Stufe ("Haak", Fokusringe). Gleicher OKLCH-
-       Farbton, Helligkeit angehoben bis zur relativen Luminanz 0.46,
-       Chroma nur so weit gekappt, wie sRGB es verlangt; Themes, deren
-       Primaerfarbe das schon schafft, behalten sie. */
-    --accent-bright: 45, 197, 227;
-
-    /* Dark mode semantic colors (default) */
-    --color-bg: #0a0a0f;
-    --color-bg-elevated: #12121a;
-    --color-bg-elevated-rgb: 18, 18, 26;
-    --color-bg-card: #1a1a25;
-    --color-bg-card-hover: #22222f;
-    --color-surface: rgba(255, 255, 255, 0.03);
-    --color-border: rgba(255, 255, 255, 0.08);
-    --color-border-hover: rgba(255, 255, 255, 0.15);
-    --color-text: #f0f0f5;
-    --color-text-secondary: #a0a0b0;
-    --color-text-muted: #606070;
-    /* Quiet but still readable: --color-text-muted only reaches ~3.1:1 and is
-       reserved for non-text decoration. Anything a visitor has to read (price
-       lines, eyebrows, the inactive mode label) uses this token, which clears
-       4.5:1 in both colour schemes. */
-    --color-text-quiet: #808090;
-
-    /* Typography */
-    --font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    --font-size-xs: 0.75rem;
-    --font-size-sm: 0.875rem;
-    --font-size-base: 1rem;
-    --font-size-lg: 1.125rem;
-    --font-size-xl: 1.25rem;
-    --font-size-2xl: 1.5rem;
-    --font-size-3xl: 2rem;
-    --font-size-4xl: 2.5rem;
-    --font-size-5xl: 3.25rem;
-    --font-size-6xl: 4rem;
-
-    /* Spacing */
-    --space-xs: 0.25rem;
-    --space-sm: 0.5rem;
-    --space-md: 1rem;
-    --space-lg: 1.5rem;
-    --space-xl: 2rem;
-    --space-2xl: 3rem;
-    --space-3xl: 4rem;
-    --space-4xl: 6rem;
-    --space-5xl: 8rem;
-
-    /* Border radius */
-    --radius-sm: 0.375rem;
-    --radius-md: 0.75rem;
-    --radius-lg: 1rem;
-    --radius-xl: 1.5rem;
-    --radius-full: 9999px;
-
-    /* Shadows */
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
-    --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.4);
-    --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.2);
-    /* Hover-Hoehe und Popover-Hoehe. Im Dark mode die Werte, die vorher an
-       den einzelnen Regeln standen; im Light mode zweilagig (siehe unten). */
-    --shadow-lift: 0 18px 44px rgba(0, 0, 0, 0.35);
-    --shadow-pop: 0 24px 64px rgba(0, 0, 0, 0.5);
-
-    /* Transitions */
-    --duration-fast: 150ms;
-    --duration-base: 300ms;
-    --duration-slow: 500ms;
-    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-
-    /* Layout: clamp() lets the container breathe on wide screens without
-       letting it grow unbounded on ultra-wide. Bumped from a flat 1200px so
-       the 2-column slide layout no longer looks cramped at 1440/1920/2560+. */
-    --container-max: clamp(1200px, 92vw, 1480px);
-    --nav-height: 96px;
-}
-
-/* ═══════════════════════════════════════════════
-   PROJECT THEMES
-   ═══════════════════════════════════════════════ */
-
-/* Maximilian Haak: Blue/Indigo (Personal) */
-[data-project-theme="maxhaak"] {
-    --theme-primary: 59, 130, 246;
-    --theme-secondary: 99, 102, 241;
-    --theme-accent: 129, 140, 248;
-    --theme-gradient-start: #60a5fa;
-    --theme-gradient-mid: #3b82f6;
-    --theme-gradient-end: #6366f1;
-    --accent-ink: 11, 99, 242;
-    --accent-bright: 138, 182, 255;
-}
-
-/* AI Captain: das Kapitaensgold der Landingpage, warm und selbstbewusst.
-   Hell genug fuer den dunklen Label-Default aus :root, deshalb kein
-   --theme-on-primary (wie bei dealhunter und ageofmax). */
-[data-project-theme="aicaptain"] {
-    --theme-primary: 225, 189, 79;
-    --theme-secondary: 184, 144, 42;
-    --theme-accent: 240, 210, 122;
-    --theme-gradient-start: #f0d27a;
-    --theme-gradient-mid: #e1bd4f;
-    --theme-gradient-end: #b8902a;
-    --accent-ink: 122, 90, 14;
-    /* Das Gold traegt auf dem Foto schon selbst (Luminanz 0.53). */
-    --accent-bright: 225, 189, 79;
-}
-
-/* E46 Studio: Blue (matches hero/maxhaak for seamless transition) */
-[data-project-theme="e46"] {
-    --theme-primary: 59, 130, 246;
-    --theme-secondary: 99, 102, 241;
-    --theme-accent: 129, 140, 248;
-    --theme-gradient-start: #60a5fa;
-    --theme-gradient-mid: #3b82f6;
-    --theme-gradient-end: #6366f1;
-    --accent-ink: 11, 99, 242;
-    --accent-bright: 138, 182, 255;
-}
-
-/* Shookroko: Lime/Green (Game) */
-[data-project-theme="shookroko"] {
-    --theme-primary: 132, 204, 22;
-    --theme-secondary: 101, 163, 13;
-    --theme-accent: 163, 230, 53;
-    --theme-gradient-start: #84cc16;
-    --theme-gradient-mid: #65a30d;
-    --theme-gradient-end: #a3e635;
-    --accent-ink: 79, 121, 13;
-    --accent-bright: 132, 204, 22;
-}
-
-/* Medieval Tower Defense: Heraldisches Burgund/Wein-Rot */
-[data-project-theme="medieval"] {
-    --theme-primary: 185, 28, 28;
-    --theme-secondary: 127, 29, 29;
-    --theme-accent: 251, 191, 36;
-    --theme-gradient-start: #ef4444;
-    --theme-gradient-mid: #b91c1c;
-    --theme-gradient-end: #7f1d1d;
-    --theme-on-primary: #ffffff;
-    --accent-ink: 185, 28, 28;
-    --accent-bright: 255, 154, 141;
-}
-
-/* Daniel Brecheis (Human Bridges Consulting): tiefes Navy/Sapphire, wertig, vertrauensvoll */
-[data-project-theme="danielbrecheis"] {
-    --theme-primary: 30, 64, 175;
-    --theme-secondary: 30, 58, 138;
-    --theme-accent: 59, 130, 246;
-    --theme-gradient-start: #3b82f6;
-    --theme-gradient-mid: #1e40af;
-    --theme-gradient-end: #1e3a8a;
-    --theme-on-primary: #ffffff;
-    --accent-ink: 30, 64, 175;
-    --accent-bright: 147, 180, 255;
-}
-
-/* Haakly: klares Produkt-Blau, ruhig und technisch. Die ganze Rampe sitzt auf
-   dem Farbton des Hemds im Hero-Portrait: #7ba3eb ist exakt aus dem Foto
-   gemessen, primary und secondary sind derselbe Farbton 219 in dunkleren
-   Stufen. Nicht auf ein generisches Indigo "zurueckkorrigieren".
-   Luminanz faellt monoton 0.364 / 0.204 / 0.125. Die dunkleren Stufen sind
-   bewusst nicht das Hemd-Blau selbst: primary traegt 37 Textstellen und die
-   Buttonflaechen und braeuchte sonst im Light Mode 2.31:1, secondary ist das
-   dunkle Ende des Verlaufstitels und faellt unter 3:1, sobald es heller wird.
-   gradient-mid ist nur Reserve, benutzt wird es nirgends. */
-[data-project-theme="haakly"] {
-    --theme-primary: 74, 123, 212;
-    --theme-secondary: 45, 95, 190;
-    --theme-accent: 123, 163, 235;
-    --theme-gradient-start: #7ba3eb;
-    --theme-gradient-mid: #4a7bd4;
-    --theme-gradient-end: #2d5fbe;
-    --accent-ink: 50, 106, 206;
-    --accent-bright: 140, 182, 255;
-}
-
-/* ChartCombo (Key: capitalcombo): das Hellblau des Seitenmenues, kuehl und sachlich */
-[data-project-theme="capitalcombo"] {
-    --theme-primary: 152, 201, 223;
-    --theme-secondary: 95, 159, 194;
-    --theme-accent: 184, 220, 238;
-    --theme-gradient-start: #b8dcee;
-    --theme-gradient-mid: #98c9df;
-    --theme-gradient-end: #5f9fc2;
-    --accent-ink: 46, 117, 148;
-    --accent-bright: 152, 201, 223;
-}
-
-/* Deterministische Review: tiefes Werkzeug-Blau, sachlich */
-[data-project-theme="detreview"] {
-    --theme-primary: 15, 67, 194;
-    --theme-secondary: 11, 50, 148;
-    --theme-accent: 96, 141, 245;
-    --theme-gradient-start: #608df5;
-    --theme-gradient-mid: #0f43c2;
-    --theme-gradient-end: #0b3294;
-    --theme-on-primary: #ffffff;
-    --accent-ink: 15, 67, 194;
-    --accent-bright: 143, 181, 255;
-}
-
-/* DealHunter: Signalgelb der Jagd-Oberflaeche, wach und aufmerksam */
-[data-project-theme="dealhunter"] {
-    --theme-primary: 245, 178, 52;
-    --theme-secondary: 214, 138, 12;
-    --theme-accent: 255, 204, 1;
-    --theme-gradient-start: #ffcc01;
-    --theme-gradient-mid: #f5b234;
-    --theme-gradient-end: #d68a0c;
-    --accent-ink: 149, 99, 7;
-    --accent-bright: 245, 178, 52;
-}
-
-/* Kundenkalender: das Tannengruen der App (#2f6f5e), ruhig und buerotauglich */
-[data-project-theme="kundenkalender"] {
-    --theme-primary: 47, 111, 94;
-    --theme-secondary: 39, 92, 78;
-    --theme-accent: 124, 196, 168;
-    --theme-gradient-start: #7cc4a8;
-    --theme-gradient-mid: #3f8f78;
-    --theme-gradient-end: #2f6f5e;
-    --theme-on-primary: #ffffff;
-    --accent-ink: 41, 99, 84;
-    --accent-bright: 124, 196, 168;
-}
-
-/* reachlab: das Korallenrot der TikTok-Balken im Report */
-[data-project-theme="reachlab"] {
-    --theme-primary: 255, 93, 115;
-    --theme-secondary: 214, 51, 82;
-    --theme-accent: 255, 139, 154;
-    --theme-gradient-start: #ff8b9a;
-    --theme-gradient-mid: #ff5d73;
-    --theme-gradient-end: #d63352;
-    --accent-ink: 186, 28, 58;
-    --accent-bright: 255, 122, 138;
-}
-
-/* E46 in 3D: Stahlblau des Mystic-Blue-Lacks mit dem warmen Studiolicht der Renders */
-[data-project-theme="e46customz"] {
-    --theme-primary: 111, 143, 191;
-    --theme-secondary: 74, 104, 150;
-    --theme-accent: 224, 161, 90;
-    --theme-gradient-start: #a9bdd9;
-    --theme-gradient-mid: #6f8fbf;
-    --theme-gradient-end: #e0a15a;
-    --accent-ink: 52, 86, 140;
-    --accent-bright: 150, 180, 225;
-}
-
-/* Age of Max: Bronze/Gold der Pixel-Epochen, warm */
-[data-project-theme="ageofmax"] {
-    --theme-primary: 217, 164, 65;
-    --theme-secondary: 170, 122, 40;
-    --theme-accent: 240, 200, 120;
-    --theme-gradient-start: #f0c878;
-    --theme-gradient-mid: #d9a441;
-    --theme-gradient-end: #aa7a28;
-    --accent-ink: 142, 102, 28;
-    --accent-bright: 225, 172, 74;
-}
-
-/* Albert Royale: Low-Poly-Insel-Gruen mit Zonen-Violett, spielerisch, KI-nah */
-[data-project-theme="albert"] {
-    --theme-primary: 74, 163, 68;
-    --theme-secondary: 46, 122, 58;
-    --theme-accent: 139, 92, 246;
-    --theme-gradient-start: #7bc96f;
-    --theme-gradient-mid: #4aa344;
-    --theme-gradient-end: #8b5cf6;
-    --accent-ink: 55, 123, 50;
-    --accent-bright: 111, 201, 104;
-}
-
-/* Aurevia: Hoehlensee-Tuerkis mit Portal-Gold, mystisch und weit */
-[data-project-theme="aurevia"] {
-    --theme-primary: 71, 166, 158;
-    --theme-secondary: 34, 105, 99;
-    --theme-accent: 230, 196, 110;
-    --theme-gradient-start: #5ccedb;
-    --theme-gradient-mid: #47a69e;
-    --theme-gradient-end: #e6c46e;
-    --accent-ink: 14, 110, 103;
-    --accent-bright: 95, 196, 184;
-}
-
-/* Senihelp24: warmes Pflege-Blau mit Herz-Rot, vertrauensvoll und nah */
-[data-project-theme="senihelp24"] {
-    --theme-primary: 14, 116, 144;
-    --theme-secondary: 8, 84, 106;
-    --theme-accent: 244, 114, 122;
-    --theme-gradient-start: #22b8cf;
-    --theme-gradient-mid: #0e7490;
-    --theme-gradient-end: #f4727a;
-    --theme-on-primary: #ffffff;
-    --accent-ink: 14, 116, 144;
-    --accent-bright: 106, 192, 222;
-}
-
-/* Imkerei Feuerstein: das Honiggold aus Logo und Ueberschriften der Demo.
-   Hell genug fuer den dunklen Label-Default aus :root, deshalb kein
-   --theme-on-primary (wie bei aicaptain). */
-[data-project-theme="imkerei"] {
-    --theme-primary: 212, 168, 54;
-    --theme-secondary: 176, 132, 30;
-    --theme-accent: 240, 200, 90;
-    --theme-gradient-start: #f0c85a;
-    --theme-gradient-mid: #d4a836;
-    --theme-gradient-end: #b0841e;
-    --accent-ink: 128, 92, 12;
-    --accent-bright: 225, 185, 70;
-}
-
-/* Theme transition on all theme-aware elements */
-[data-project-theme] {
-    transition:
-        background var(--theme-transition),
-        background-color var(--theme-transition),
-        border-color var(--theme-transition),
-        box-shadow var(--theme-transition),
-        color var(--theme-transition);
-}
-
-/* Theme colors flow through the whole site: when a slide activates a theme,
-   ALL sections (nav, services, contact, footer) inherit it.
-   This creates a cohesive, dynamic color experience tied to the active project. */
-
-/* Smooth color/border/background transitions on theme-aware elements across the page */
-#navbar,
-.about-section,
-.services-section,
-.contact-section,
-.contact-link,
-.contact-form input,
-.contact-form textarea,
-.contact-form button,
-footer,
-footer a {
-    transition:
-        background var(--theme-transition),
-        background-color var(--theme-transition),
-        border-color var(--theme-transition),
-        box-shadow var(--theme-transition),
-        color var(--theme-transition);
-}
-
-/* ═══════════════════════════════════════════════
-   LIGHT MODE
-   ═══════════════════════════════════════════════ */
-html[data-color-scheme="light"] {
-    /* ── Flaechen ────────────────────────────────────────────────────────
-       Die Leinwand ist bewusst kuehler und dunkler als frueher (#f3f4f8).
-       Erst dadurch traegt eine weisse Karte: der Helligkeitsabstand steigt
-       von 1.099 auf 1.141, und der zweilagige Schatten unten hat etwas,
-       wogegen er arbeiten kann. */
-    --color-bg: #edf0f7;
-    --color-bg-sunken: #e3e8f2;
-    --color-bg-elevated: #ffffff;
-    --color-bg-elevated-rgb: 255, 255, 255;
-    --color-bg-card: #ffffff;
-    /* Hover hebt ueber Schatten und Lift, nicht ueber einen Farbwechsel. */
-    --color-bg-card-hover: #ffffff;
-    --color-surface: #f7f9fc;
-
-    /* ── Konturen ───────────────────────────────────────────────────────── */
-    --color-border: rgba(15, 23, 42, 0.10);
-    --color-border-hover: rgba(15, 23, 42, 0.16);
-
-    /* ── Tinte. Kontraste gegen die Leinwand #edf0f7 ─────────────────────
-       text 16.4:1, secondary 8.1:1, quiet 5.4:1. --color-text-muted liegt
-       bei 4.0:1 und bleibt damit wie im Dark mode reine Dekoration; alles,
-       was gelesen werden muss, nimmt --color-text-quiet. */
-    --color-text: #0b1220;
-    --color-text-secondary: #3f4859;
-    --color-text-muted: #6e7689;
-    --color-text-quiet: #596174;
-
-    /* ── Tiefe. Zwei Lagen sind der Kern dieses Modus: eine harte, kurze
-       Kontaktlage und eine weite, weiche Streulage. Eine einzelne Lage
-       liest als Unschaerfe, zwei lesen als Hoehe. ─────────────────────── */
-    --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
-    --shadow-md: 0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 12px rgba(16, 24, 40, 0.07);
-    --shadow-lg: 0 2px 4px rgba(16, 24, 40, 0.06), 0 18px 44px rgba(16, 24, 40, 0.12);
-    --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px rgba(16, 24, 40, 0.08);
-    --shadow-lift: 0 2px 4px rgba(16, 24, 40, 0.06), 0 18px 44px rgba(16, 24, 40, 0.12);
-    --shadow-pop: 0 8px 12px rgba(16, 24, 40, 0.08), 0 32px 64px rgba(16, 24, 40, 0.16);
-
-    /* ── Akzent ──────────────────────────────────────────────────────────
-       Der Umschaltpunkt des ganzen Modus: --accent zeigt jetzt auf die
-       abgedunkelte Rampe. Jede der 14 Projektfarben traegt darin >= 4.5:1
-       gegen die Leinwand UND >= 4.5:1 fuer weisse Schrift auf der Flaeche,
-       ist also gleichzeitig Textfarbe und Buttonfarbe. */
-    --accent: var(--accent-ink);
-    --on-accent: #ffffff;
-    --glow-alpha: 0.42;
-}
-
-html[data-color-scheme="light"] body {
-    background:
-        radial-gradient(circle at 12% 8%, rgba(var(--accent), calc(0.10 * var(--glow-alpha))), transparent 55%),
-        radial-gradient(circle at 92% 92%, rgba(var(--accent), calc(0.07 * var(--glow-alpha))), transparent 55%),
-        var(--color-bg);
-}
-
-/* ── Verlaufstitel ───────────────────────────────────────────────────────
-   Zeile 2 jeder Projekt-Headline. Auf Weiss fielen beide Stops des
-   Dark-Verlaufs unter 2:1 (capitalcombo 1.32:1). Hell laeuft der Verlauf
-   deshalb von der Akzenttinte in die Texttinte: beide Enden tragen.
-   Die erste Deklaration ist der Fallback ohne color-mix. */
-html[data-color-scheme="light"] .gradient-text {
-    background-image: linear-gradient(135deg, rgb(var(--accent)), rgb(var(--accent)));
-    background-image: linear-gradient(135deg,
-        rgb(var(--accent)),
-        color-mix(in srgb, rgb(var(--accent)) 62%, #0b1220));
-}
-
-/* ── Baender ─────────────────────────────────────────────────────────────
-   Der Wechsel Leinwand / gesenktes Band gibt der Seite Rhythmus. Frueher
-   war der Abstand zwischen Seite und Kontaktsektion 1.02:1 und las sich
-   als Rendering-Naht statt als Gestaltung. */
-html[data-color-scheme="light"] .contact-section,
-html[data-color-scheme="light"] .site-footer {
-    background: var(--color-bg-sunken);
-}
-/* Kontakt und Footer stossen direkt aneinander. Zwei gleich getoente
-   Baender mit einer Naht dazwischen lesen wie ein Fehler; ohne die Naht
-   lesen sie als eine durchgehende Abschlussflaeche. */
-html[data-color-scheme="light"] .contact-section {
-    border-top: 1px solid var(--color-border);
-    border-bottom: none;
-}
-html[data-color-scheme="light"] .site-footer {
-    border-top-color: transparent;
-}
-
-/* ── Karten ──────────────────────────────────────────────────────────────
-   Der Kern von Soft Studio: weisse Flaeche, Haarlinie, zweilagiger
-   Schatten. Hover hebt ueber Hoehe, nicht ueber Farbe. */
-html[data-color-scheme="light"] .showcase-frame,
-html[data-color-scheme="light"] .contact-map-link {
-    background: var(--color-bg-elevated);
-    border: 1px solid var(--color-border);
-    border-radius: 18px;
-    box-shadow: var(--shadow-card);
-}
-html[data-color-scheme="light"] .showcase-frame,
-html[data-color-scheme="light"] .contact-map-link {
-    transition: box-shadow var(--duration-base) var(--ease-out),
-                border-color var(--duration-base) var(--ease-out),
-                transform var(--duration-base) var(--ease-out);
-}
-html[data-color-scheme="light"] .contact-map-link:hover {
-    background: var(--color-bg-elevated);
-    border-color: rgba(var(--accent), 0.30);
-    box-shadow: var(--shadow-lift);
-    transform: translateY(-4px);
-}
-html[data-color-scheme="light"] .showcase-frame:hover {
-    box-shadow: var(--shadow-lift);
-}
-
-/* ── Chips und Tags ──────────────────────────────────────────────────────
-   Projekt-Tags auf dem Slider: helle Flaeche, Haarlinie, Text in Tinte. */
-html[data-color-scheme="light"] .slide-tag {
-    background: var(--color-surface);
-    border-color: var(--color-border);
-    color: var(--color-text-secondary);
-}
-html[data-color-scheme="light"] .showcase-badge {
-    background: rgb(var(--accent));
-    color: var(--on-accent);
-    border-color: transparent;
-}
-
-/* ── Segmentierter Schalter ──────────────────────────────────────────────
-   Rille gesenkt, aktives Segment weiss und angehoben. Vorher unterschieden
-   sich beide Zustaende nur um eine kaum sichtbare Tint-Flaeche. */
-html[data-color-scheme="light"] .project-mode-selector {
-    background: var(--color-bg-sunken);
-    border-color: var(--color-border);
-}
-html[data-color-scheme="light"] .project-mode-btn.is-active {
-    background: var(--color-bg-elevated);
-    border-color: var(--color-border);
-    color: var(--color-text);
-    box-shadow: var(--shadow-sm);
-}
-html[data-color-scheme="light"] .project-pag-btn.active {
-    background: var(--color-bg-elevated);
-    border-color: rgba(var(--accent), 0.30);
-    box-shadow: var(--shadow-sm);
-}
-
-/* ── Buttons ─────────────────────────────────────────────────────────────
-   .btn-primary:hover blendete die Flaeche im Dark mode auf 85 % aus. Hell
-   liefe sie damit heller und der weisse Text verloere Kontrast, also geht
-   der Hover hier in die Gegenrichtung, in die Tinte. */
-html[data-color-scheme="light"] .btn-primary:hover {
-    background: rgb(var(--accent));
-    background: color-mix(in srgb, rgb(var(--accent)) 86%, #0b1220);
-}
-html[data-color-scheme="light"] .btn-outline {
-    background: var(--color-bg-elevated);
-    border-color: var(--color-border-hover);
-    color: var(--color-text);
-    box-shadow: var(--shadow-sm);
-}
-html[data-color-scheme="light"] .btn-outline:hover {
-    border-color: rgb(var(--accent));
-    color: rgb(var(--accent));
-    background: var(--color-bg-elevated);
-    box-shadow: var(--shadow-card);
-}
-html[data-color-scheme="light"] .slider-arrow {
-    background: var(--color-bg-elevated);
-    border-color: var(--color-border);
-    color: var(--color-text-secondary);
-    box-shadow: var(--shadow-card);
-}
-html[data-color-scheme="light"] .slider-arrow:hover {
-    background: var(--color-bg-elevated);
-    border-color: rgb(var(--accent));
-    color: rgb(var(--accent));
-    box-shadow: var(--shadow-lift);
-    transform: translateY(-50%);
-}
-
-/* ── Formular ────────────────────────────────────────────────────────────
-   Felder waren weiss auf weiss mit einer 0.14-Haarlinie. Jetzt liegen sie
-   als gesenkte Flaeche in der Karte, mit einem 3px-Fokusring. */
-html[data-color-scheme="light"] .form-group input,
-html[data-color-scheme="light"] .form-group textarea {
-    background: var(--color-surface);
-    border-color: var(--color-border-hover);
-    color: var(--color-text);
-    box-shadow: inset 0 1px 2px rgba(16, 24, 40, 0.04);
-}
-html[data-color-scheme="light"] .form-group input:focus,
-html[data-color-scheme="light"] .form-group textarea:focus {
-    background: var(--color-bg-elevated);
-    border-color: rgb(var(--accent));
-    box-shadow: 0 0 0 3px rgba(var(--accent), 0.18);
-}
-
-/* Das Formular liegt als eigene Karte auf dem gesenkten Band. Erst dadurch
-   lesen die Felder als eingelassen: die Feldflaeche #f7f9fc ist dunkler als
-   die Karte, aber heller als das Band. */
-html[data-color-scheme="light"] .contact-form {
-    background: var(--color-bg-elevated);
-    border: 1px solid var(--color-border);
-    border-radius: 18px;
-    padding: var(--space-xl);
-    box-shadow: var(--shadow-card);
-}
-
-/* ── Kontakt-Icons ───────────────────────────────────────────────────────
-   Der Tint traegt jetzt die dunkle Rampe, das Glyph liegt darauf als
-   Akzenttinte statt als blasse Flaeche auf fast weissem Grund. */
-html[data-color-scheme="light"] .contact-link-icon {
-    background: var(--color-bg-elevated);
-    border: 1px solid var(--color-border);
-    color: rgb(var(--accent));
-    box-shadow: var(--shadow-sm);
-}
-/* Das Kartensymbol liegt bereits IN einer weissen Karte, dort traegt der
-   Tint. Eine zweite weisse Pille darauf waere eine Ebene zu viel. */
-html[data-color-scheme="light"] .contact-map-icon {
-    background: rgba(var(--accent), 0.10);
-    color: rgb(var(--accent));
-}
-html[data-color-scheme="light"] .contact-link:hover .contact-link-icon {
-    background: rgb(var(--accent));
-    color: var(--on-accent);
-}
-
-/* ── Footer ──────────────────────────────────────────────────────────────
-   Das Band ist gesenkt, die Pillen muessen also wieder heraustreten. */
-html[data-color-scheme="light"] .footer-social-link {
-    background: var(--color-bg-elevated);
-    border-color: var(--color-border);
-    color: var(--color-text-secondary);
-    box-shadow: var(--shadow-sm);
-}
-html[data-color-scheme="light"] .footer-social-link:hover {
-    background: rgb(var(--accent));
-    border-color: rgb(var(--accent));
-    color: var(--on-accent);
-    box-shadow: var(--shadow-card);
-}
-
-/* ── Selektion ───────────────────────────────────────────────────────── */
-html[data-color-scheme="light"] ::selection {
-    background: rgba(var(--accent), 0.20);
-    color: var(--color-text);
-}
-
-/* ═══════════════════════════════════════════════
-   RESET
-   ═══════════════════════════════════════════════ */
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-/* The mode switch hides the other set of project tabs and slides with the
-   `hidden` attribute. Component rules set an explicit display, which would
-   otherwise beat the user-agent `[hidden] { display: none }`. */
-[hidden] {
-    display: none !important;
-}
-
-html {
+    --paper: #faf9f6;
+    --ink: #151515;
+    --body: #494949;
+    --line: #dad9d5;
+    --blue: #204efa;
+    --accent: var(--blue);
+    --surface: #fff;
+    --bar: clamp(80px, 7vw, 102px);
+    color-scheme: light;
     scroll-behavior: smooth;
-    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: var(--bar);
 }
-
+:root[data-color-scheme="dark"] {
+    --paper: #131416;
+    --ink: #faf9f6;
+    --body: #c6c7cb;
+    --line: #393a3e;
+    --accent: #87a7ff;
+    --surface: #1d1e22;
+    color-scheme: dark;
+}
+* { box-sizing: border-box }
+body,h1,h2,h3,p,figure,ul { margin: 0 }
 body {
-    font-family: var(--font-family);
-    font-size: var(--font-size-base);
-    color: var(--color-text);
-    background-color: var(--color-bg);
-    line-height: 1.6;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.55 Inter, sans-serif;
+    font-optical-sizing: none;
+    letter-spacing: -.015em;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
 }
-
-a {
-    color: inherit;
-    text-decoration: none;
+[hidden],.icons { display: none !important }
+::selection { color: white; background: var(--blue) }
+a,button { text-decoration: none; color: inherit; transition: color .2s, background-color .2s, transform .2s }
+button,input,textarea { font: inherit; letter-spacing: inherit }
+button { cursor: pointer; border: 0; background: none; padding: 0 }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px }
+.skip { position: fixed; top: -100px; z-index: 20; padding: 14px; background: var(--surface) }
+.skip:focus { top: 10px }
+svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    flex-shrink: 0;
 }
+.ne { transform: rotate(-45deg) }
+.down { transform: rotate(90deg) }
+:root { --page-width: min(84%, 1240px) }
+.wrap { width: var(--page-width); margin-inline: auto }
+.pill,.text-link,.social { display: inline-flex; align-items: center; justify-content: center; gap: 12px; font-size: 15px; font-weight: 600 }
+.pill { border-radius: 100px; padding: 0 23px; height: 48px; color: var(--paper); background: var(--ink) }
+.pill.primary { background: var(--blue); color: white; height: 55px; padding-inline: 26px; gap: 18px; font-size: 16px }
+.pill:hover { transform: translateY(-2px); background: #1138d6; color: white }
+.text-link:hover,.social:hover,.actions button:hover,nav a:hover { color: var(--accent) }
 
-img {
-    max-width: 100%;
-    display: block;
+/* Navigation */
+#navbar { position: sticky; top: 0; background: var(--paper); z-index: 10 }
+#navbar.scrolled { box-shadow: 0 1px var(--line) }
+.bar { display: grid; align-items: center; grid-template-columns: 1fr auto 1fr; column-gap: 28px; height: var(--bar) }
+.logo { justify-self: start; display: flex; align-items: center; min-width: 44px; min-height: 44px }
+.logo svg { width: clamp(36px, 3.25vw, 48px); height: auto; stroke: none }
+#hero h1 span,.dot { color: var(--accent) }
+nav,.actions,.hero-links { display: flex; align-items: center }
+nav { gap: clamp(25px, 3vw, 50px) }
+nav a { font-weight: 540; font-size: 15px; padding: 10px 0 }
+nav [aria-current] {
+    text-decoration: underline 2px var(--accent);
+    text-underline-offset: 7px;
 }
+.actions { justify-self: end; gap: 2px }
+.actions button { width: 42px; height: 44px; display: grid; place-content: center; font-size: 14px; font-weight: 600 }
+.actions .pill { margin-left: 16px }
+#menuToggle,.sun,[data-color-scheme=dark] .moon { display: none }
+[data-color-scheme=dark] .sun { display: block }
 
-ul, ol {
-    list-style: none;
-}
-
-/* ═══════════════════════════════════════════════
-   LAYOUT
-   ═══════════════════════════════════════════════ */
-.container {
-    width: 100%;
-    max-width: var(--container-max);
-    margin: 0 auto;
-    padding: 0 var(--space-xl);
-}
-
-/* ═══════════════════════════════════════════════
-   GRADIENT TEXT
-   ═══════════════════════════════════════════════ */
-.gradient-text {
-    background: linear-gradient(135deg, var(--theme-gradient-start), var(--theme-gradient-end));
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
-/* ═══════════════════════════════════════════════
-   BUTTONS
-   ═══════════════════════════════════════════════ */
-.btn {
-    display: inline-flex;
+/* Intro */
+#hero {
+    display: grid;
+    grid-template-columns: 52% 48%;
     align-items: center;
-    gap: var(--space-sm);
-    padding: 0.75rem 1.5rem;
-    min-height: 44px;
-    border-radius: var(--radius-full);
-    font-family: var(--font-family);
-    font-size: var(--font-size-sm);
-    font-weight: 500;
-    cursor: pointer;
-    border: none;
-    transition: background-color var(--duration-base) var(--ease-out),
-                color var(--duration-base) var(--ease-out),
-                border-color var(--duration-base) var(--ease-out),
-                box-shadow var(--duration-base) var(--ease-out),
-                text-shadow var(--duration-base) var(--ease-out),
-                opacity var(--duration-base) var(--ease-out),
-                transform var(--duration-base) var(--ease-out);
-    white-space: nowrap;
+    padding: clamp(28px, 2.2vw, 40px) 0 clamp(40px, 3vw, 52px);
 }
-
-/* In dark mode the label colour follows the brightness of the active theme
-   colour, not the colour scheme: a fixed near-black label drops to 2.3:1 on
-   the dark navy and deep blue themes, and a fixed white label drops below
-   2.2:1 on the amber and lime ones, so each theme block picks its own
-   --theme-on-primary. In light mode the fill is always a dark ink and
-   --on-accent resolves to white. Both paths run through --on-accent. */
-.btn-primary {
-    background: rgb(var(--accent));
-    color: var(--on-accent);
-    transition: background var(--duration-base) var(--ease-out),
-                color var(--theme-transition);
+.hello {
+    font-size: clamp(20px, 1.8vw, 27px);
+    font-weight: 560;
+    line-height: 1.25;
+    letter-spacing: -.025em;
+    color: var(--accent);
+    margin-bottom: 16px;
 }
-
-.btn-primary:hover {
-    background: rgba(var(--accent), 0.85);
+h1 {
+    font-size: clamp(64px, 8.15vw, 122px);
+    letter-spacing: -.062em;
+    font-weight: 750;
+    margin-left: -.058em;
+    line-height: .91;
 }
-
-.btn-outline {
-    background: transparent;
-    color: var(--color-text);
-    border: 1px solid var(--color-border);
-}
-
-.btn-outline:hover {
-    border-color: rgb(var(--accent));
-    color: rgb(var(--accent));
-    background: rgba(var(--accent), 0.05);
-}
-
-.btn-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border-radius: var(--radius-full);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    color: var(--color-text-secondary);
-    cursor: pointer;
-    transition: background-color var(--duration-base) var(--ease-out),
-                color var(--duration-base) var(--ease-out),
-                border-color var(--duration-base) var(--ease-out),
-                box-shadow var(--duration-base) var(--ease-out),
-                text-shadow var(--duration-base) var(--ease-out),
-                opacity var(--duration-base) var(--ease-out),
-                transform var(--duration-base) var(--ease-out);
-    position: relative;
-}
-
-.btn-icon:hover {
-    border-color: rgb(var(--accent));
-    color: rgb(var(--accent));
-    background: rgba(var(--accent), 0.08);
-}
-
-html[data-color-scheme="light"] .btn-icon {
-    background: var(--color-bg-elevated);
-    border-color: var(--color-border);
-    color: var(--color-text);
-    box-shadow: var(--shadow-sm);
-}
-
-html[data-color-scheme="light"] .btn-icon:hover {
-    background: var(--color-bg-elevated);
-    border-color: rgb(var(--accent));
-    color: rgb(var(--accent));
-    box-shadow: var(--shadow-card);
-}
-
-/* ═══════════════════════════════════════════════
-   NAVIGATION
-   ═══════════════════════════════════════════════ */
-#navbar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 1000;
-    height: var(--nav-height);
-    /* Transparent at the top of the page. A short top-to-bottom dark
-       gradient keeps the nav items legible against any hero background
-       without showing a visible bar. The tint only intensifies once the
-       user scrolls (.scrolled) so the hero reads edge-to-edge.
-
-       Performance: backdrop-filter + mask-image on a full-width fixed
-       element forced Chrome to re-rasterize the entire navbar tile on
-       every scroll frame, which made scrolling visibly laggy on Windows
-       Chrome. Both effects are now omitted in the unscrolled state and
-       only the .scrolled state opts back into a single backdrop-filter
-       (without a mask) where it actually adds polish. */
-    background: transparent;
-    border-bottom: 1px solid transparent;
-    transition: background var(--duration-base),
-                box-shadow var(--duration-base),
-                border-color var(--duration-base);
-}
-
-/* Der Lesbarkeits-Schleier hinter der Navbar. Er sitzt in einem eigenen
-   Element, das ueber die Navbar hinausragt und dort weich auslaeuft: endete
-   der Verlauf exakt auf Navbar-Hoehe, war ueber dem hellen Hero-Foto eine
-   deutliche waagerechte Kante zu sehen. */
-#navbar::before {
-    content: '';
+.bio { text-wrap: pretty; max-width: 27em; font-size: clamp(17px, 1.42vw, 21px); color: var(--body); line-height: 1.55; margin: 24px 0 26px }
+.claim { max-width: 21em; margin-top: 24px; font-size: clamp(21px,1.95vw,29px); font-weight: 640; line-height: 1.28; letter-spacing: -.035em; text-wrap: balance }
+.claim + .bio { margin-top: 10px }
+.call { min-height: 46px; gap: 9px; padding-inline: 6px; margin-right: 6px; font-size: 16px; white-space: nowrap }
+.call svg { width: 20px; height: 20px }
+.price-hint { margin-top: 6px; font-size: 15px }
+.price-hint a { display: inline-block; padding-block: 8px; color: var(--body); text-decoration: underline 1px color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 5px }
+.price-hint a:hover { color: var(--accent) }
+.hero-links { gap: 15px }
+.hero-links .pill { margin-right: 10px }
+.social { width: 38px; height: 46px }
+.social svg { fill: currentColor; stroke: none; width: 26px; height: 26px }
+.social:last-child svg { width: 28px; height: 28px }
+.client-work { margin-top: clamp(16px,1.4vw,26px) }
+.client-work p { font-size: 14px; color: var(--body); font-weight: 500 }
+.client-logos { display: grid; align-items: center; grid-template-columns: 1.25fr 1.16fr .72fr; gap: 6%; width: min(94%, 490px); margin-top: 3px }
+.client-logos button { min-height: 44px; opacity: .7; transition: opacity .2s }
+.client-logos button:is(:hover,:focus-visible) { opacity: 1 }
+.client-logos img { display: block; width: 100%; height: auto; filter: brightness(0) }
+[data-color-scheme=dark] .client-logos img { filter: brightness(0) invert(1) }
+.portrait { position: relative; grid-area: 1 / 2 / 3; width: 89%; aspect-ratio: 540/520; justify-self: center }
+.photo {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 190%;
-    pointer-events: none;
-    background: linear-gradient(
-        to bottom,
-        rgba(10, 10, 15, 0.78) 0%,
-        rgba(10, 10, 15, 0.52) 30%,
-        rgba(10, 10, 15, 0.26) 55%,
-        rgba(10, 10, 15, 0.08) 78%,
-        rgba(10, 10, 15, 0) 100%
-    );
-    opacity: 1;
-    transition: opacity var(--duration-base);
-}
-
-html[data-color-scheme="light"] #navbar::before {
-    background: linear-gradient(
-        to bottom,
-        rgba(8, 10, 18, 0.62) 0%,
-        rgba(8, 10, 18, 0.40) 30%,
-        rgba(8, 10, 18, 0.20) 55%,
-        rgba(8, 10, 18, 0.06) 78%,
-        rgba(8, 10, 18, 0) 100%
-    );
-}
-
-/* Der dunkle Schleier gehoert zum Hero-Foto. Auf Seiten ohne Hero (Rechts-
-   und Projektseiten) liegt hell unter der Navbar nur die helle Leinwand: dort
-   stand er als graues Band ueber den oberen 180px, und "Haak" fiel darauf
-   unter 1.5:1. Ohne Schleier steht die Tinte direkt auf der Leinwand. */
-html[data-color-scheme="light"] body:not(.has-hero) #navbar::before {
-    content: none;
-}
-
-/* Sobald die feste Flaeche eingeblendet wird, braucht es den Schleier nicht mehr. */
-#navbar.scrolled::before {
-    opacity: 0;
-}
-
-html[data-color-scheme="light"] #navbar {
-    background: transparent;
-    border-bottom-color: transparent;
-}
-
-/* After the user scrolls past the hero, fade in the solid glass look so the
-   nav stays readable against the page body content. A single moderate
-   backdrop-filter is acceptable here because the navbar background is now
-   ~82% opaque, so Chrome can mostly skip behind-pixel sampling. */
-#navbar.scrolled {
-    background: rgba(10, 10, 15, 0.82);
-    backdrop-filter: blur(10px) saturate(120%);
-    -webkit-backdrop-filter: blur(10px) saturate(120%);
-    border-bottom-color: var(--color-border);
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
-}
-
-html[data-color-scheme="light"] #navbar.scrolled {
-    background: rgba(255, 255, 255, 0.82);
-    border-bottom-color: var(--color-border);
-    box-shadow: var(--shadow-card);
-}
-
-.nav-container {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 100%;
-    max-width: var(--container-max);
-    margin: 0 auto;
-    padding: 0 var(--space-xl);
-    position: relative;
-}
-
-.nav-logo {
-    font-size: var(--font-size-xl);
-    font-weight: 500;
-    color: var(--color-text);
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-}
-
-.logo-accent {
-    font-weight: 700;
-    color: rgb(var(--accent));
-    transition: color var(--theme-transition);
-}
-
-.nav-links {
-    display: flex;
-    align-items: center;
-    gap: var(--space-xl);
-}
-
-.nav-links a {
-    font-size: var(--font-size-lg);
-    font-weight: 500;
-    color: var(--color-text-secondary);
-    transition: color var(--duration-base);
-    position: relative;
-    padding: var(--space-xs) 0;
-}
-
-.nav-links a:hover,
-.nav-links a.active {
-    color: var(--color-text);
-}
-
-.nav-links a::after {
-    content: '';
-    position: absolute;
-    bottom: -4px;
-    left: 0;
-    width: 0;
-    height: 2px;
-    background: rgb(var(--accent));
-    transition: width var(--duration-base) var(--ease-out);
-}
-
-.nav-links a:hover::after,
-.nav-links a.active::after {
-    width: 100%;
-}
-
-.nav-actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
-}
-
-/* ═══ COLOR PICKER (single-ball trigger + popover) ═══ */
-/* Trigger: a single ball showing the active theme colour. */
-/* Popover: identical pill design as before, anchored to the trigger. */
-/* Over the hero photo the backdrop is a bright outdoor picture in BOTH
-   colour schemes, so the nav needs white text with a soft shadow until it
-   gets its own background on scroll. Scoped to pages that have a hero. */
-body.has-hero #navbar:not(.scrolled) .nav-logo,
-body.has-hero #navbar:not(.scrolled) .nav-links a,
-body.has-hero #navbar:not(.scrolled) .btn-icon {
-    color: #ffffff;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
-}
-
-body.has-hero #navbar:not(.scrolled) .nav-links a:hover {
-    color: #ffffff;
-}
-
-/* Over the dark photo the icon circles stay outline-only, a filled near-white
-   circle would swallow the white glyph. No shadow either: the light-mode
-   .btn-icon shadow would otherwise reach these on phones. */
-body.has-hero #navbar:not(.scrolled) .btn-icon {
-    background: rgba(255, 255, 255, 0.10);
-    border-color: rgba(255, 255, 255, 0.45);
-    color: #ffffff;
-    box-shadow: none;
-}
-
-body.has-hero #navbar:not(.scrolled) .menu-toggle .bar {
-    background: #ffffff;
-}
-
-/* Hell traegt der Hero ab Tablet-Breite links die Leinwand, und das
-   Holzfoto reicht oben bis unter die Navbar ("Kontakt" stand bei 1440 mit
-   1.6:1 auf dem Holz). Dort wird die transparente Navbar zu Tinte, die
-   Kreise tragen wieder ihre helle Flaeche, und statt des dunklen Schleiers
-   liegt spiegelbildlich ein heller. Auf dem Handy liegt oben das Foto in
-   voller Breite: dort gelten die weissen Regeln oben und der dunkle
-   Schleier in beiden Schemata, siehe den 768px-Block. */
-@media (min-width: 769px) {
-    html[data-color-scheme="light"] body.has-hero #navbar:not(.scrolled)::before {
-        background: linear-gradient(
-            to bottom,
-            rgba(237, 240, 247, 0.92) 0%,
-            rgba(237, 240, 247, 0.8) 40%,
-            rgba(237, 240, 247, 0.4) 70%,
-            rgba(237, 240, 247, 0) 100%
-        );
-    }
-
-    html[data-color-scheme="light"] body.has-hero #navbar:not(.scrolled) .nav-logo {
-        color: var(--color-text);
-        text-shadow: none;
-    }
-
-    html[data-color-scheme="light"] body.has-hero #navbar:not(.scrolled) .nav-links a {
-        color: var(--color-text-secondary);
-        text-shadow: none;
-    }
-
-    html[data-color-scheme="light"] body.has-hero #navbar:not(.scrolled) .nav-links a:hover {
-        color: var(--color-text);
-    }
-
-    html[data-color-scheme="light"] body.has-hero #navbar:not(.scrolled) .btn-icon {
-        background: var(--color-bg-elevated);
-        border-color: var(--color-border);
-        color: var(--color-text);
-        text-shadow: none;
-        box-shadow: var(--shadow-sm);
-    }
-
-    html[data-color-scheme="light"] body.has-hero #navbar:not(.scrolled) .btn-icon:hover {
-        border-color: rgb(var(--accent));
-        color: rgb(var(--accent));
-        box-shadow: var(--shadow-card);
-    }
-}
-
-/* Theme toggle */
-#themeToggle {
-    position: relative;
-}
-
-#themeToggle .icon-sun,
-#themeToggle .icon-moon {
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    transition: opacity var(--duration-base), transform var(--duration-base);
-}
-
-#themeToggle .icon-sun {
-    opacity: 0;
-    transform: rotate(-90deg) scale(0);
-}
-
-#themeToggle .icon-moon {
-    opacity: 1;
-    transform: rotate(0) scale(1);
-}
-
-html[data-color-scheme="light"] #themeToggle .icon-sun {
-    opacity: 1;
-    transform: rotate(0) scale(1);
-}
-
-html[data-color-scheme="light"] #themeToggle .icon-moon {
-    opacity: 0;
-    transform: rotate(90deg) scale(0);
-}
-
-/* Mobile menu toggle */
-.menu-toggle {
-    display: none;
-    flex-direction: column;
-    justify-content: center;
-    gap: 5px;
-    width: 44px;
-    height: 44px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 8px;
-}
-
-.menu-toggle .bar {
-    display: block;
-    width: 100%;
-    height: 2px;
-    background: var(--color-text);
-    border-radius: 2px;
-    transition: transform var(--duration-base), opacity var(--duration-base), background-color var(--duration-base);
-}
-
-.menu-toggle.active .bar:nth-child(1),
-.menu-toggle[aria-expanded="true"] .bar:nth-child(1) {
-    transform: rotate(45deg) translate(5px, 5px);
-}
-
-.menu-toggle.active .bar:nth-child(2),
-.menu-toggle[aria-expanded="true"] .bar:nth-child(2) {
-    opacity: 0;
-}
-
-.menu-toggle.active .bar:nth-child(3),
-.menu-toggle[aria-expanded="true"] .bar:nth-child(3) {
-    transform: rotate(-45deg) translate(5px, -5px);
-}
-
-.lang-label {
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    letter-spacing: 0.05em;
-}
-
-/* Mobile nav panel */
-/* ═══════════════════════════════════════════════
-   HERO SECTION
-   ═══════════════════════════════════════════════ */
-/* Portrait hero after the September 2026 mockup: text column on the left
-   with a two-line headline and a client logo row under the CTAs, next to
-   the right-anchored photo. */
-.hero-section {
-    position: relative;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    inset: 0 7.5%;
+    border-radius: 0 0 50% 50% / 0 0 44% 44%;
     overflow: hidden;
-    padding-top: var(--nav-height);
-    padding-bottom: var(--space-2xl);
+}
+.photo::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    aspect-ratio: 1;
+    background: #a6c1ff;
+    border-radius: 50%;
+}
+.photo img {
+    width: 110%;
+    height: auto;
+    position: absolute;
+    left: -10%;
+    top: -35%;
+}
+
+/* Work */
+.portfolio > section + section { padding-block: clamp(56px, 6vw, 96px) }
+.portfolio > .split,#services { border-top: 1px solid var(--line) }
+
+/* A continuous view of the foothills, also when the full archive is open. */
+#projects {
+    --land: #2a56d2;
+    --sky: #e0edff;
+    --ice: #f9fcff;
+    --pines: color-mix(in srgb, currentColor 60%, #081c43);
+    --card: #fffefa;
+    --peak-height: clamp(278px, 26vw, 450px);
+    position: relative;
     isolation: isolate;
-    /* The portrait only covers the right side, so the section paints its
-       own ground behind the veil: night-dark here, the light canvas in the
-       light-mode block further down. */
-    background: #080a12;
+    padding: clamp(36px, 3.4vw, 60px) calc((100% - var(--page-width)) / 2) calc(var(--peak-height) * .75);
+    view-timeline-name: --portfolio-view;
 }
-
-/* The hero is always the blue of the shirt in the portrait. Its own theme
-   attribute shadows the page-wide one, so it never changes while the page
-   theme flips to a project colour further down. #projects does the same with
-   the theme of its active slide. --accent and --on-accent are declared on
-   :root as var() and would otherwise arrive already resolved to the page
-   theme, so they are re-pointed here (dark values; light values below). */
-#hero[data-project-theme],
-#projects[data-project-theme] {
-    --accent: var(--theme-primary);
-    --on-accent: var(--theme-on-primary);
+[data-color-scheme=dark] #projects {
+    --land: #719aff;
+    --sky: #1c315d;
+    --ice: #b6d6ff;
+    --pines: #080f24;
+    --card: #20232c;
 }
-
-#hero[data-project-theme] {
-    --theme-on-primary: #0a0a0f;
-}
-
-html[data-color-scheme="light"] #hero[data-project-theme],
-html[data-color-scheme="light"] #projects[data-project-theme] {
-    --accent: var(--accent-ink);
-    --on-accent: #ffffff;
-}
-
-.hero-bg-slides {
+.landscape {
+    --sky-fade: transparent, #0000000a 40px, #00000048 115px, #000000c4 228px, black 325px;
+    --valley-fade: calc(var(--peak-height) * .24);
     position: absolute;
-    inset: 0;
-    z-index: -3;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-/* The picture shrink-wraps the portrait: anchored to the right edge at the
-   photo's own aspect ratio, it grows with the viewport height and never
-   stretches across the width. It is slightly oversized so the top of the
-   wall and the shirt hem stay cropped. The mask feathers both side edges so
-   the blend into the dark ground follows the photo, not the viewport: a wide
-   fade on the left under the copy, a shorter one on the right so the
-   portrait never ends in a hard cut when it sits inside the container on
-   wide screens. */
-.hero-bg-slide {
-    display: block;
-    position: absolute;
-    top: 50%;
-    /* Pinned to the viewport edge on normal screens; on very wide ones the
-       portrait follows the content container inward instead of drifting
-       away from the copy. */
-    right: max(0px, calc((100% - var(--container-max)) / 2));
-    height: 112%;
-    width: auto;
-    transform: translateY(-50%);
-    opacity: 0;
-    -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, #000 48%, #000 80%, rgba(0, 0, 0, 0) 100%);
-    mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, #000 48%, #000 80%, rgba(0, 0, 0, 0) 100%);
-}
-
-.hero-bg-slide.is-active {
-    opacity: 1;
-}
-
-.hero-bg-image {
-    display: block;
-    height: 100%;
-    width: auto;
-    max-width: none;
-}
-
-/* Horizontal veil: solid page-dark under the text column, fading out around
-   the centre line. The stops are anchored to the centre in px rather than
-   viewport percentages so the face is never dimmed on wide screens and the
-   copy still has a solid ground when the portrait reaches into it on
-   narrow, tall windows. The light-mode block repaints it in the canvas
-   colour with the same stops. */
-.hero-section::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    pointer-events: none;
-    background: linear-gradient(
-        90deg,
-        #080a12 0,
-        #080a12 calc(50% - 200px),
-        rgba(8, 10, 18, 0.55) calc(50% - 20px),
-        rgba(8, 10, 18, 0) calc(50% + 250px)
-    );
-}
-
-/* Bottom blend into the page background. Kept short and late so light mode
-   no longer shows a broad white haze across the lower third of the photo. */
-.hero-section::after {
-    content: '';
-    position: absolute;
-    inset: 0;
+    inset: 0 0 calc(var(--valley-fade) * -.25);
     z-index: -1;
     pointer-events: none;
-    background: linear-gradient(
-        180deg,
-        rgba(0, 0, 0, 0) 0%,
-        rgba(0, 0, 0, 0) 84%,
-        var(--color-bg) 100%
-    );
-}
-
-/* Hell endet der Hero als gesetzte Kante statt als Schleier: der Verlauf
-   laeuft erst auf den letzten 5 % und die Sektion darunter setzt eine
-   Haarlinie. Dunkel bleibt der lange, weiche Uebergang. */
-html[data-color-scheme="light"] .hero-section::after {
-    background: linear-gradient(
-        180deg,
-        rgba(0, 0, 0, 0) 0%,
-        rgba(0, 0, 0, 0) 95%,
-        var(--color-bg) 100%
-    );
-}
-
-html[data-color-scheme="light"] .projects-section {
-    border-top: 1px solid var(--color-border);
-}
-
-.hero-content {
-    display: grid;
-    grid-template-columns: minmax(0, 580px) minmax(0, 1fr);
-    column-gap: var(--space-3xl);
-    row-gap: var(--space-lg);
-    align-items: center;
-    width: 100%;
-    max-width: 1280px;
-    margin: 0 auto;
-    padding-left: clamp(1.25rem, 4vw, 2rem);
-    padding-right: clamp(1.25rem, 4vw, 4rem);
-    position: relative;
-    z-index: 2;
-}
-
-.hero-text {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
-    grid-column: 1;
-    max-width: 580px;
-}
-
-.hero-eyebrow {
-    margin: 0;
-    font-size: 0.74rem;
-    font-weight: 600;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.68);
-}
-
-.hero-title {
-    display: flex;
-    flex-direction: column;
-    margin-top: 0.1em;
-    color: #ffffff;
-    font-size: clamp(2.3rem, 1.1rem + 2.9vw, 3.6rem);
-    line-height: 1.06;
-    letter-spacing: -0.025em;
-    font-weight: 700;
-}
-
-.hero-title .title-line {
-    display: block;
-}
-
-/* Last word of the headline in one flat accent colour, deliberately no
-   gradient. */
-.hero-title .title-accent {
-    color: rgb(var(--theme-accent));
-}
-
-.hero-description {
-    max-width: 480px;
-    margin-top: 0.25rem;
-    color: rgba(255, 255, 255, 0.78);
-    font-size: clamp(1rem, 0.4vw + 0.9rem, 1.1rem);
-    line-height: 1.6;
-}
-
-.hero-title,
-.hero-description,
-.hero-eyebrow {
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-}
-
-.hero-cta {
-    display: flex;
-    align-items: center;
-    gap: var(--space-lg);
-    flex-wrap: wrap;
-    margin-top: var(--space-md);
-}
-
-/* A white primary button reads editorial over the photo, no glow. */
-.hero-cta .btn-primary {
-    background: #ffffff;
-    color: #0b0d14;
-    box-shadow: none;
-}
-
-.hero-cta .btn-primary:hover {
-    background: #e8ebf2;
-    box-shadow: none;
-}
-
-.hero-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 44px;
-    color: rgba(255, 255, 255, 0.92);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-    transition: color var(--duration-base) var(--ease-out);
-}
-
-.hero-link::after {
-    content: '\2192';
-    transition: transform var(--duration-base) var(--ease-out);
-}
-
-.hero-link:hover {
-    color: #ffffff;
-}
-
-.hero-link:hover::after {
-    transform: translateX(4px);
-}
-
-/* Client block under the CTAs: the "Bereits vertraut von:" label on its own
-   line, the logo row beneath it, at every width. None of the customers has a
-   dark-background logo variant, so all three ship as white silhouettes: that
-   keeps the row calm on the photo and stops the Human Bridges wordmark (black
-   on a blue patch in the original) from disappearing. They sit dimmed and come
-   up to full white on hover.
-
-   One measure sizes the row: --client-cap, the cap height every wordmark is
-   rendered at. Each logo's height is that cap height times the ratio of its
-   file (image height / cap height in the file), so three typefaces with three
-   different proportions land on the same optical size. Human Bridges is all
-   caps with wide tracking and reads bigger than the two mixed-case marks at
-   the same cap height, so it gets 0.925. The translateY per logo moves the
-   caps onto one centre line, because the cap centre sits at a different spot
-   in each file (7px low in senihelp, 1px high in Human Bridges, dead centre in
-   the Imkerei lockup). Row budget at 12px: 114.5 + 202.5 + 201 plus two gaps
-   of 24px = 566px inside the 580px text column. Raise --client-cap and that
-   third logo wraps on desktop. */
-.hero-clients {
-    --client-cap: 12px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
-    margin-top: var(--space-xl);
-}
-
-.hero-clients-label {
-    margin: 0;
-    font-size: 0.66rem;
-    font-weight: 600;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    color: rgba(255, 255, 255, 0.48);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-}
-
-.hero-clients-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: clamp(1rem, 2vw, 1.5rem);
-}
-
-.hero-clients-item {
-    display: flex;
-    align-items: center;
-}
-
-.hero-client-logo {
-    display: block;
-    width: auto;
-    opacity: 0.62;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
-    transition: opacity var(--duration-base) var(--ease-out);
-}
-
-.hero-clients-item:hover .hero-client-logo {
-    opacity: 1;
-}
-
-/* 420x79, caps 44px high with their centre 7px below the image centre. */
-.hero-client-logo--senihelp {
-    height: calc(var(--client-cap) * 79 / 44);
-    transform: translateY(calc(var(--client-cap) * -0.159));
-}
-
-/* 438x40, caps 24px high, 1px above centre. */
-.hero-client-logo--humanbridges {
-    height: calc(var(--client-cap) * 0.925 * 40 / 24);
-    transform: translateY(calc(var(--client-cap) * 0.0385));
-}
-
-/* 699x96: the bee mascot from the Imkerei logo.svg plus the wordmark on one
-   line. The bee is 2.3 cap heights tall and the caps are centred on it. */
-.hero-client-logo--imkerei {
-    height: calc(var(--client-cap) * 2.3);
-}
-
-/* ═══ HERO: LIGHT MODE ═══
-   Hell folgt der Hero dem Schema wie der Rest der Seite: Leinwand statt
-   Nachtgrund, Tinte statt Weiss. Das Holzfoto bleibt unveraendert, ohne
-   Farbe darueber, und laeuft ueber seine Masken und den Schleier in die
-   Leinwand aus. Ein Freisteller auf blanker Leinwand stand im September
-   2026 als Alternative zur Wahl; gewaehlt wurde bewusst das echte Foto. */
-html[data-color-scheme="light"] .hero-section {
-    background: var(--color-bg);
-}
-
-/* Derselbe Schleier wie dunkel, in der Leinwandfarbe #edf0f7. */
-html[data-color-scheme="light"] .hero-section::before {
-    background: linear-gradient(
-        90deg,
-        var(--color-bg) 0,
-        var(--color-bg) calc(50% - 200px),
-        rgba(237, 240, 247, 0.55) calc(50% - 20px),
-        rgba(237, 240, 247, 0) calc(50% + 250px)
-    );
-}
-
-html[data-color-scheme="light"] .hero-eyebrow {
-    color: var(--color-text-quiet);
-}
-
-html[data-color-scheme="light"] .hero-title {
-    color: var(--color-text);
-}
-
-/* --theme-accent ist die helle Stufe fuer den dunklen Grund und faellt auf
-   der Leinwand unter 3:1; die Akzenttinte traegt in allen 14 Themes. */
-html[data-color-scheme="light"] .hero-title .title-accent {
-    color: rgb(var(--accent));
-}
-
-html[data-color-scheme="light"] .hero-description {
-    color: var(--color-text-secondary);
-}
-
-html[data-color-scheme="light"] .hero-title,
-html[data-color-scheme="light"] .hero-description,
-html[data-color-scheme="light"] .hero-eyebrow,
-html[data-color-scheme="light"] .hero-link,
-html[data-color-scheme="light"] .hero-clients-label {
-    text-shadow: none;
-}
-
-/* Spiegelbild des weissen Buttons: eine Tintenflaeche, ebenfalls ohne Glow. */
-html[data-color-scheme="light"] .hero-cta .btn-primary {
-    background: var(--color-text);
-    color: #ffffff;
-}
-
-html[data-color-scheme="light"] .hero-cta .btn-primary:hover {
-    background: #1e293b;
-}
-
-html[data-color-scheme="light"] .hero-link {
-    color: var(--color-text);
-}
-
-html[data-color-scheme="light"] .hero-link:hover {
-    color: rgb(var(--accent));
-}
-
-html[data-color-scheme="light"] .hero-clients-label {
-    color: var(--color-text-quiet);
-}
-
-/* Die Logos liegen als weisse Silhouetten vor; brightness(0) macht daraus
-   dunkle, ohne zweite Dateien. */
-html[data-color-scheme="light"] .hero-client-logo {
-    filter: brightness(0);
-    opacity: 0.55;
-}
-
-html[data-color-scheme="light"] .hero-clients-item:hover .hero-client-logo {
-    opacity: 0.9;
-}
-
-/* Skills section: separate block below hero */
-.skills-section {
-    padding: var(--space-4xl) 0;
-    position: relative;
-}
-
-.skills-section .section-header {
-    margin-bottom: var(--space-2xl);
-}
-
-/* Portfolio ambient color orbs */
-/* Global grid overlay */
-/* Global ambient glow orbs */
-/* Background keyframe animations */
-/* Project nav pills */
-/* Project pagination: sits BELOW the slider between the two arrows.
-   Always a single row. With ten own projects the pills are wider than the
-   container, so the row scrolls horizontally instead of wrapping into a
-   second line (a second line pushes the arrows away from the pills and
-   makes the whole control look detached). The scrollbar stays hidden and
-   the overflowing sides fade out, so the strip still reads as one quiet
-   line. With three client projects nothing overflows: the strip is only as
-   wide as its pills and both arrows sit right next to them. */
-.project-pagination {
-    display: flex;
-    flex-wrap: nowrap;
-    /* Zentriert, solange alles hineinpasst. "safe" verhindert, dass bei
-       Ueberlauf der Anfang der Reihe hinter den linken Rand rutscht und
-       unerreichbar wird. */
-    justify-content: center;
-    justify-content: safe center;
-    gap: var(--space-sm);
-    margin: var(--space-2xl) 0 0;
-    min-width: 0;
-    overflow-x: auto;
-    overscroll-behavior-inline: contain;
-    -webkit-overflow-scrolling: touch;
-    /* Room for the focus ring of the first and last pill: a scroll container
-       clips it, and at either end of the scroll range the ring would sit
-       exactly on the edge. The block padding is taken back off the outer box
-       so the row still has the height of a single pill. */
-    padding-block: 4px;
-    padding-inline: 4px;
-    /* Top: a real gap to the slide above, so the strip never touches the
-       tags of the tallest slide. */
-    margin-block: calc(var(--space-xl) - 4px) -4px;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    --pag-fade-start: 0px;
-    --pag-fade-end: 0px;
-}
-
-.project-pagination::-webkit-scrollbar {
-    display: none;
-}
-
-/* The mask only exists while the strip really scrolls, so the common case
-   (no overflow) needs no extra compositing layer at all. */
-.project-pagination.has-scroll-start,
-.project-pagination.has-scroll-end {
-    -webkit-mask-image: linear-gradient(to right,
-        transparent 0,
-        #000 var(--pag-fade-start),
-        #000 calc(100% - var(--pag-fade-end)),
-        transparent 100%);
-            mask-image: linear-gradient(to right,
-        transparent 0,
-        #000 var(--pag-fade-start),
-        #000 calc(100% - var(--pag-fade-end)),
-        transparent 100%);
-}
-
-.project-pagination.has-scroll-start {
-    --pag-fade-start: 2.5rem;
-}
-
-.project-pagination.has-scroll-end {
-    --pag-fade-end: 2.5rem;
-}
-
-.project-pag-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 auto;
-    gap: 0.6rem;
-    min-height: 44px;
-    padding: 0.55rem 1.1rem;
-    background: transparent;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-full);
-    color: var(--color-text-quiet);
-    font-family: var(--font-family);
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background var(--duration-base) var(--ease-out),
-                border-color var(--duration-base) var(--ease-out),
-                color var(--duration-base) var(--ease-out);
-}
-
-.project-pag-btn .project-pag-index {
-    flex: 0 0 auto;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    color: var(--color-text-quiet);
-    font-variant-numeric: tabular-nums;
-    transition: color var(--duration-base);
-}
-
-.project-pag-btn .project-pag-name {
-    font-size: var(--font-size-sm);
-    font-weight: 500;
-    line-height: 1.2;
-}
-
-.project-pag-btn:hover {
-    color: var(--color-text);
-    border-color: var(--color-border-hover);
-}
-
-.project-pag-btn.active {
-    color: var(--color-text);
-    background: rgba(var(--accent), 0.10);
-    border-color: rgba(var(--accent), 0.45);
-}
-
-.project-pag-btn.active .project-pag-index {
-    color: rgb(var(--accent));
-}
-
-.project-pag-btn:focus-visible {
-    border-color: rgb(var(--accent));
-    box-shadow: 0 0 0 3px rgba(var(--accent), 0.2);
-}
-
-/* Project mode selector: a quiet segmented control above the slider.
-   Sits in normal flow below the section header, so it never overlaps the
-   heading on narrow screens. */
-.project-mode-selector {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--space-xs);
-    margin: calc(-1 * var(--space-md)) auto var(--space-2xl);
-    padding: 0.3rem;
-    width: fit-content;
-    max-width: 100%;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-full);
-    background: var(--color-surface);
-}
-
-.project-mode-btn {
-    min-height: 40px;
-    padding: 0.5rem 1.15rem;
-    border: 1px solid transparent;
-    border-radius: var(--radius-full);
-    background: transparent;
-    color: var(--color-text-quiet);
-    font-family: var(--font-family);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    line-height: 1.2;
-    white-space: nowrap;
-    cursor: pointer;
-}
-
-.project-mode-btn:hover {
-    color: var(--color-text);
-}
-
-/* Deliberately no theme transition here: the pill swaps the entire slide set,
-   so its own colours have to land with the new slide, not ease in behind it. */
-.project-mode-btn,
-.project-mode-btn.is-active {
-    transition: none;
-}
-
-.project-mode-btn.is-active {
-    color: var(--color-text);
-    background: rgba(var(--accent), 0.12);
-    border-color: rgba(var(--accent), 0.42);
-}
-
-.project-mode-btn:focus-visible {
-    border-color: rgb(var(--accent));
-    box-shadow: 0 0 0 3px rgba(var(--accent), 0.2);
-}
-
-/* Short crossfade while the two slide sets swap. */
-.hero-slides-container.is-mode-switching {
-    opacity: 0;
-    transition: opacity 0.18s var(--ease-out);
-}
-
-@media (max-width: 480px) {
-    .project-mode-selector {
-        width: 100%;
-        justify-content: stretch;
-    }
-
-    .project-mode-btn {
-        flex: 1 1 0;
-        padding-inline: 0.5rem;
-        font-size: var(--font-size-xs);
-    }
-}
-
-/* Project slides: all slides share one grid cell so the container height
-   follows the TALLEST slide instead of a hard-coded min-height. */
-.hero-slides-container {
-    position: relative;
-    display: grid;
-    width: 100%;
-    max-width: var(--container-max);
-    margin: 0 auto;
-    padding: 0 var(--space-xl);
-    overflow: visible;
-}
-
-.hero-slide {
-    grid-area: 1 / 1;
-    /* All slides share one grid cell, so the container is as tall as the
-       tallest slide. Centre each slide in that cell: a short one then sits in
-       the middle instead of dumping the whole spare height as a gap between
-       its tags and the pagination. */
-    align-self: center;
-    min-width: 0;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    z-index: 1;
-}
-
-.hero-slide.active {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    z-index: 2;
-}
-
-.slide-content {
-    display: grid;
-    /* Das Fenster mit dem Screenshot bekommt mehr Anteil als die Textspalte,
-       damit die gezeigte Arbeit gross genug erkennbar ist. Weiter darf es
-       nicht gehen: bei schmalerem Text bricht die laengste Titelzeile um,
-       die 549 px braucht. */
-    grid-template-columns: 1fr 1.15fr;
-    gap: var(--space-2xl);
-    align-items: center;
-}
-
-/* Slide text */
-.slide-text {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-lg);
-}
-
-.slide-title {
-    font-size: clamp(1.5rem, 4.5vw + 0.25rem, 3.25rem);
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: 0;
-    overflow: visible;
-    word-break: break-word;
-    overflow-wrap: break-word;
-}
-
-.title-line {
-    display: block;
-}
-
-.slide-description {
-    font-size: var(--font-size-lg);
-    color: var(--color-text-secondary);
-    line-height: 1.7;
-    max-width: 500px;
-}
-
-.slide-cta {
-    display: flex;
-    gap: var(--space-md);
-    flex-wrap: wrap;
-}
-
-.slide-tags {
-    display: flex;
-    gap: var(--space-sm);
-    flex-wrap: wrap;
-}
-
-.slide-tags span {
-    padding: 0.25rem 0.75rem;
-    border-radius: var(--radius-full);
-    border: 1px solid var(--color-border);
-    font-size: var(--font-size-xs);
-    color: var(--color-text-quiet);
-    background: var(--color-surface);
-}
-
-/* Slide visual: browser mockup */
-.slide-visual {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.showcase-container {
-    position: relative;
-    width: 100%;
-    max-width: 660px;
-}
-
-/* Badge: positioned relative to parent (.showcase-container) */
-.showcase-link {
-    display: block;
-    text-decoration: none;
-    color: inherit;
-    cursor: pointer;
-}
-
-@media (hover: hover) {
-    .showcase-link:hover .showcase-frame {
-        border-color: rgba(var(--accent), 0.45);
-        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.30);
-    }
-}
-
-/* Plain screenshot frame: 1px border, radius, one restrained shadow. */
-.showcase-frame {
-    position: relative;
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    background: var(--color-bg-card);
-    border: 1px solid var(--color-border);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
-    transition: border-color var(--duration-base) var(--ease-out),
-                box-shadow var(--duration-base) var(--ease-out);
-}
-
-/* Fensterrahmen um den Screenshot: drei Punkte und eine Titelzeile, wie am
-   Fensterkopf eines Programms. */
-.browser-bar {
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
-    padding: 12px 16px;
-    background: var(--color-bg-elevated);
-    border-bottom: 1px solid var(--color-border);
-}
-
-.browser-bar .dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex: 0 0 auto;
-}
-
-.browser-bar .dot:nth-child(1) { background: #ff5f57; }
-.browser-bar .dot:nth-child(2) { background: #febc2e; }
-.browser-bar .dot:nth-child(3) { background: #28c840; }
-
-.browser-url {
-    flex: 1;
-    min-width: 0;
-    margin-left: var(--space-sm);
-    padding: 4px 12px;
-    border-radius: var(--radius-sm);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    font-size: var(--font-size-xs);
-    color: var(--color-text-quiet);
-    font-family: 'SF Mono', 'Fira Code', ui-monospace, monospace;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-/* Kategorie am oberen rechten Rand des Rahmens. */
-.showcase-badge {
-    position: absolute;
-    top: -12px;
-    right: -12px;
-    z-index: 20;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 16px;
-    border-radius: var(--radius-full);
-    background: rgb(var(--accent));
-    color: var(--on-accent);
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    white-space: nowrap;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
-    transition: background var(--theme-transition), color var(--theme-transition);
-}
-
-.showcase-badge svg {
-    width: 14px;
-    height: 14px;
-    flex: 0 0 auto;
-}
-
-@media (max-width: 560px) {
-    .showcase-badge {
-        top: -10px;
-        right: -6px;
-        padding: 6px 12px;
-    }
-}
-
-.showcase-image-wrap {
-    /* Die Slider-Screenshots liegen ueberwiegend als 2:1 vor. Ein 16:10-Rahmen
-       schnitt sie links und rechts sichtbar an. */
-    aspect-ratio: 2 / 1;
-    overflow: hidden;
-}
-
-.showcase-image-wrap img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-/* Screenshots of slides not yet shown wait in data-src (main.js loads them
-   on demand). Until then the empty frame stays clean instead of showing the
-   alt text. */
-.showcase-image-wrap img[data-src] {
-    visibility: hidden;
-}
-
-/* Spiele-Slides tragen zwei Screenshots im selben Rahmen: in Ruhe das Menue,
-   unter der Maus das laufende Spiel. Beide Bilder haben exakt dieselben Masse,
-   sonst schneidet object-fit: cover die Ebenen unterschiedlich zu und die
-   Ueberblendung wandert an den Kanten. */
-.showcase-image-wrap--swap {
-    position: relative;
-}
-
-/* Das Ingame-Bild liegt deckungsgleich ueber dem Menue und loest sich beim
-   Hover darueber auf. Das Menue bleibt dabei voll deckend liegen, damit in der
-   Mitte der Blende nicht kurz der Rahmen durchscheint. */
-.showcase-shot--hover {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-}
-
-@media (hover: hover) {
-    .showcase-shot--hover {
-        transform: scale(1.04);
-        transition: opacity 450ms var(--ease-out),
-                    transform 450ms var(--ease-out);
-    }
-
-    .showcase-link:hover .showcase-shot--hover,
-    .showcase-link:focus-visible .showcase-shot--hover {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
-/* Ohne Bewegung bleibt der Wechsel, nur eben als harter Schnitt. */
-@media (prefers-reduced-motion: reduce) {
-    .showcase-shot--hover {
-        transform: none;
-        transition: none;
-    }
-}
-
-/* Image-less placeholder frame for slides without a screenshot yet. */
-.showcase-frame--mock {
-    cursor: default;
-}
-
-.project-mock {
-    aspect-ratio: 16 / 10;
-    display: grid;
-    align-content: start;
-    gap: var(--space-md);
-    padding: var(--space-xl);
-    background: linear-gradient(160deg,
-        rgba(var(--accent), 0.08) 0%,
-        rgba(var(--accent), 0.02) 60%,
-        var(--color-bg-card) 100%);
-}
-
-.project-mock-line {
-    display: block;
-    height: 14px;
-    border-radius: var(--radius-sm);
-    background: rgba(var(--accent), 0.18);
-}
-
-.project-mock-line--lg {
-    width: 60%;
-    height: 22px;
-    background: rgba(var(--accent), 0.32);
-}
-
-.project-mock-line--sm {
-    width: 35%;
-    background: rgba(var(--accent), 0.12);
-}
-
-.project-mock-grid {
-    display: block;
-    margin-top: var(--space-md);
-    height: 110px;
-    border-radius: var(--radius-md);
-    border: 1px dashed rgba(var(--accent), 0.35);
-    background:
-        repeating-linear-gradient(0deg, rgba(var(--accent), 0.06) 0 1px, transparent 1px 28px),
-        repeating-linear-gradient(90deg, rgba(var(--accent), 0.06) 0 1px, transparent 1px 28px);
-}
-
-/* The client set has room for one more project. The invitation slide says so
-   in type: a quiet surface in the same frame as the screenshots, not a fake
-   one and not a skeleton. */
-.project-mock--invite {
-    align-content: center;
-    gap: var(--space-sm);
-}
-
-.project-mock-headline {
-    margin: 0;
-    font-size: clamp(1.35rem, 2.4vw + 0.5rem, var(--font-size-3xl));
-    font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    color: var(--color-text);
-}
-
-.project-mock-sub {
-    margin: 0;
-    font-size: var(--font-size-sm);
-    line-height: 1.5;
-    color: var(--color-text-secondary);
-}
-
-/* Showcase glow behind frame */
-/* Slider controls: arrows + pagination sit directly below the slide. */
-
-.slider-arrow {
-    position: absolute;
-    top: 46%;
-    transform: translateY(-50%);
-    z-index: 10;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: 1px solid var(--color-border);
-    color: var(--color-text-secondary);
-    cursor: pointer;
-    transition: border-color var(--duration-base) var(--ease-out),
-                color var(--duration-base) var(--ease-out),
-                background var(--duration-base) var(--ease-out);
-}
-
-.slider-arrow:hover {
-    border-color: rgb(var(--accent));
-    color: rgb(var(--accent));
-    background: rgba(var(--accent), 0.08);
-}
-
-.slider-arrow svg {
-    width: 20px;
-    height: 20px;
-}
-
-.slider-arrow-left {
-    left: 1.5rem;
-}
-
-.slider-arrow-right {
-    right: 1.5rem;
-}
-
-/* Below ~1300px the slides run edge to edge, so the arrows sat on top of the
-   copy and the category badge. Give the slides enough side room to clear
-   them: arrow inset + arrow width + a gap. */
-@media (min-width: 1024px) and (max-width: 1299px) {
-    .hero-slides-container {
-        padding-inline: calc(1.5rem + 44px + var(--space-md));
-    }
-}
-
-/* Phones and tablets: that side room would squeeze the title column until
-   long words break. Swiping and the project strip below the slide already
-   cover navigation, so the arrows go. */
-@media (max-width: 1023px) {
-    .slider-arrow {
-        display: none;
-    }
-}
-
-/* ═══════════════════════════════════════════════
-   PROJECTS SHOWCASE SECTION
-   ═══════════════════════════════════════════════ */
-.projects-section {
-    padding: var(--space-4xl) 0;
-    position: relative;
-    /* Section sits flat on --color-bg so the hero's bottom fade
-       (which ends in solid --color-bg) flows in without any seam. */
-    background: var(--color-bg);
-}
-
-/* ── Energy bands (Projekte, Tech Stack) ─────────────────────────────────
-   A plasma band behind a whole section. The WebP only provides the shape
-   (it is a CSS mask, alpha channel), the colour is a plain background-color,
-   so the band recolours through a background-color transition.
-   Two layers: the band itself, and a highlight that only shows through the
-   bright cores (luminance mask, screen blend).
-
-   Performance: the layers are deliberately static. Any keyframe animation
-   on or inside these masked, blended layers (drift, breathe, a travelling
-   stripe, even when written with transform/opacity only) kept the main
-   thread 30 to 80 % busy on a 4x throttled CPU and made scrolling stutter.
-   The only motion left is the scroll parallax on the inner wrapper, done
-   as a CSS scroll-driven animation so no script runs per scroll frame.
-   See tools/perf-bench/ to measure before changing this.
-
-   Tablets get one layer, phones nothing (display: none means the mask
-   image is never requested there). */
-.projects-section {
-    /* Keeps the band's z-index: -1 inside the section, above its ground. */
-    isolation: isolate;
-    --projects-energy-opacity: 0.9;
-    /* Longer and softer than --theme-transition: the colour should flow
-       into the band while the slide is still moving, and the highlight
-       follows a beat later so the change reads as a wave. */
-    --projects-energy-transition: 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-html[data-color-scheme="light"] .projects-section {
-    --projects-energy-opacity: 0.5;
-}
-
-.skills-section {
-    isolation: isolate;
-    --skills-energy-opacity: 0.75;
-    /* Slow cross-fade: the colour is switching itself every few seconds,
-       not reacting to a click, so it should read as ambient drifting. */
-    --skills-energy-transition: 2.4s cubic-bezier(0.22, 1, 0.36, 1);
-    --skills-energy-band: #a855f7;
-    --skills-energy-glow: #22d3ee;
-}
-
-html[data-color-scheme="light"] .skills-section {
-    --skills-energy-opacity: 0.45;
-}
-
-.projects-energy,
-.skills-energy {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    /* clip, not hidden: overflow hidden would make this box a scroll
-       container, and the parallax view() timeline below would then track
-       this box instead of the page scroll. */
     overflow: clip;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 1.6s var(--ease-out);
+    /* Keep both fades at the section edges while the scenery scrolls. */
+    mask-image: linear-gradient(var(--sky-fade),
+        black calc(100% - var(--valley-fade)),
+        #000e calc(100% - var(--valley-fade) * .8),
+        #0008 calc(100% - var(--valley-fade) * .5),
+        #0002 calc(100% - var(--valley-fade) * .2),
+        transparent);
 }
-
-/* Projekte: quieter under the slide copy on the left, feathered at top
-   and bottom so the section edges never cut the band. */
-.projects-energy {
-    -webkit-mask-image:
-        linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0, rgba(0, 0, 0, 0.22) 42%, #000 62%),
-        linear-gradient(180deg, rgba(0, 0, 0, 0) 0, #000 14%, #000 86%, rgba(0, 0, 0, 0) 100%);
-    mask-image:
-        linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0, rgba(0, 0, 0, 0.22) 42%, #000 62%),
-        linear-gradient(180deg, rgba(0, 0, 0, 0) 0, #000 14%, #000 86%, rgba(0, 0, 0, 0) 100%);
-    -webkit-mask-composite: source-in;
-    mask-composite: intersect;
-    --energy-shift: 90px;
+.horizon {
+    position: sticky;
+    top: var(--bar);
+    height: min(100%, 100dvh - var(--bar));
+    color: var(--land);
+    background: linear-gradient(var(--sky), color-mix(in srgb, currentColor 10%, var(--sky)) 46%, var(--sky) 88%);
+    transition: color .85s ease;
 }
-
-.skills-energy {
-    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 0, #000 14%, #000 86%, rgba(0, 0, 0, 0) 100%);
-    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 0, #000 14%, #000 86%, rgba(0, 0, 0, 0) 100%);
-    --energy-shift: 70px;
+/* Keep the ridge below the featured cards even in short desktop windows. */
+@media (min-width: 711px) {
+    #projects:has(#filters[hidden]) .horizon { position: absolute; inset: 0; height: auto }
 }
-
-.projects-energy.is-ready {
-    opacity: var(--projects-energy-opacity);
-}
-
-.skills-energy.is-ready {
-    opacity: var(--skills-energy-opacity);
-}
-
-.projects-energy-move,
-.skills-energy-move {
+.horizon svg {
+    display: block;
     position: absolute;
-    inset: 0;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: var(--peak-height);
+    stroke: none;
+    fill: currentColor;
 }
-
-/* Scroll parallax: the wrapper travels 2 x --energy-shift while the section
-   crosses the viewport. Browsers without scroll-driven animations
-   (Firefox today) simply show the band in place. */
+.pine-valley {
+    --river: color-mix(in srgb, currentColor 25%, #bcf1ef);
+    transition: color .85s ease;
+}
+[data-color-scheme=dark] .pine-valley {
+    --river: color-mix(in srgb, currentColor 58%, #90d3df);
+    color: color-mix(in srgb, var(--land) 40%, #081429);
+}
+.inn-current g { opacity: 0 }
+.inn-current path:last-child { fill: var(--ice) }
+@media (prefers-reduced-motion: no-preference) {
+    /* Each reflection follows one short stretch of the river in SVG coordinates. */
+    .inn-current.flowing g { animation: downstream 7s linear infinite }
+    .inn-current g:first-child { --drift: translate(63px, 3px) }
+    .inn-current.flowing g:nth-child(2) {
+        --drift: translate(-75px, 8px);
+        animation-duration: 6s;
+        animation-delay: -2s;
+    }
+    .inn-current.flowing g:last-child {
+        --drift: translate(-96px, 15px);
+        animation-duration: 8s;
+        animation-delay: -5s;
+    }
+    @keyframes downstream {
+        0% { transform: translate(0, 0); opacity: 0 }
+        32%, 58% { opacity: .8 }
+        100% { transform: var(--drift); opacity: 0 }
+    }
+}
 @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-        .projects-energy-move,
-        .skills-energy-move {
-            animation: energy-parallax linear both;
-            animation-timeline: view();
-            animation-range: cover 0% cover 100%;
+        .mountains {
+            animation: ridge linear both;
+            animation-timeline: --portfolio-view;
+            animation-range: entry 0% exit 100%;
         }
     }
 }
+@keyframes ridge { from { transform: translateY(-8px) } to { transform: translateY(11px) } }
 
-@keyframes energy-parallax {
-    from {
-        transform: translate3d(0, calc(var(--energy-shift) * -1), 0);
-    }
-    to {
-        transform: translate3d(0, var(--energy-shift), 0);
-    }
-}
+.section-head { display: flex; gap: 20px; justify-content: space-between; align-items: center; margin-bottom: clamp(32px,3.2vw,50px) }
 
-.projects-energy-layer,
-.skills-energy-layer {
-    position: absolute;
-    left: -8%;
-    top: 50%;
-    width: 116%;
-    aspect-ratio: 16 / 9;
-    /* The scale the old drift animation rested around, so the band keeps
-       its size and position now that it stands still. */
-    transform: translate3d(0, -50%, 0) scale(1.04);
-    -webkit-mask-image: url('../img/backgrounds/hero-energy-900.webp');
-    mask-image: url('../img/backgrounds/hero-energy-900.webp');
-    -webkit-mask-size: 100% 100%;
-    mask-size: 100% 100%;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-}
+/* Each range takes its colour from the artwork on the active print. */
+#projects:has(.project:is(:focus-visible,.current,#projects:not(.by-scroll) :hover) :is(.imkerei,.aicaptain,.ageofmax,.medieval)) { --land: #c97b23 }
+#projects:has(.project:is(:focus-visible,.current,#projects:not(.by-scroll) :hover) :is(.albert,.haakly,.shookroko,.dealhunter)) { --land: #168572 }
+#projects:has(.project:is(:focus-visible,.current,#projects:not(.by-scroll) :hover) :is(.aurevia,.detreview,.reachlab,.kundenkalender)) { --land: #7954df }
+#projects:has(.project:is(:focus-visible,.current,#projects:not(.by-scroll) :hover) :is(.e46customz,.e46,.senihelp24,.capitalcombo,.danielbrecheis)) { --land: #136192 }
 
-/* Projekte: flipped vertically, so the light source sits low right behind
-   the mockup and the tab row and the faint tail rises to the upper left. */
-.projects-energy-layer {
-    transform: translate3d(0, -50%, 0) scale(1.04, -1.04);
-}
-
-@media (min-width: 1100px) {
-    .projects-energy-layer,
-    .skills-energy-layer {
-        -webkit-mask-image: url('../img/backgrounds/hero-energy.webp');
-        mask-image: url('../img/backgrounds/hero-energy.webp');
-    }
-}
-
-.projects-energy-layer--band {
-    background-color: var(--theme-gradient-end);
-    transition: background-color var(--projects-energy-transition);
-}
-
-.skills-energy-layer--band {
-    background-color: var(--skills-energy-band);
-    transition: background-color var(--skills-energy-transition);
-}
-
-/* Both layers sit at 0.85: the old breathe animation overrode any set
-   opacity and swung between 0.7 and 1, so this is the brightness the band
-   showed on average. */
-.projects-energy-layer,
-.skills-energy-layer {
-    opacity: 0.85;
-}
-
-/* Highlight: the luminance mask keeps only the bright cores. */
-.projects-energy-layer--glow,
-.skills-energy-layer--glow {
-    mix-blend-mode: screen;
-    -webkit-mask-mode: luminance;
-    mask-mode: luminance;
-}
-
-.projects-energy-layer--glow {
-    background-color: var(--theme-gradient-start);
-    transition: background-color var(--projects-energy-transition) 0.12s;
-}
-
-.skills-energy-layer--glow {
-    background-color: var(--skills-energy-glow);
-    transition: background-color var(--skills-energy-transition) 0.15s;
-}
-
-@media (max-width: 1099px) {
-    .projects-energy-layer--glow,
-    .skills-energy-layer--glow {
-        display: none;
-    }
-}
-
-@media (max-width: 768px) {
-    .projects-energy,
-    .skills-energy {
-        display: none;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .projects-energy,
-    .skills-energy {
-        transition: none;
-    }
-}
-
-/* Light mode: blobs need much less opacity to stay subtle on white. */
-
-/* ═══════════════════════════════════════════════
-   SECTION SHARED
-   ═══════════════════════════════════════════════ */
-.section-header {
-    text-align: center;
-    margin-bottom: var(--space-2xl);
-}
-
-/* Quiet uppercase eyebrow above a section title: no pill, no border. */
-.section-tag {
-    display: block;
-    margin-bottom: var(--space-sm);
-    color: var(--color-text-quiet);
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.18em;
-}
-
-.section-title {
-    font-size: var(--font-size-3xl);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
-}
-
-/* Ruhige Statuszeile unter einem Abschnittstitel: keine Box, kein Rahmen,
-   nur zurueckgenommener Text. Bewusst kein Theme-Blau, damit sie beim
-   Projektwechsel nicht mitfarbt und die Aussage sachlich bleibt. */
-.section-note {
-    max-width: min(60ch, 100%);
-    margin: var(--space-md) auto 0;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
-    line-height: 1.6;
-    text-wrap: balance;
-}
-
-/* ═══════════════════════════════════════════════
-   ABOUT SECTION
-   ═══════════════════════════════════════════════ */
-.about-section {
-    position: relative;
-    padding: var(--space-4xl) 0;
-    overflow: hidden;
-}
-
-.about-layout {
-    display: grid;
-    grid-template-columns: minmax(340px, 0.95fr) minmax(0, 0.9fr);
-    gap: clamp(var(--space-xl), 5vw, var(--space-4xl));
-    align-items: center;
-    max-width: 1120px;
-    margin: 0 auto;
-}
-
-.about-media {
-    justify-self: center;
-    margin: 0;
-    width: min(100%, clamp(420px, 34vw, 520px));
-}
-
-.about-image-frame {
-    position: relative;
-    overflow: hidden;
-    aspect-ratio: 5 / 6;
-    border-radius: var(--radius-md);
-    border: 1px solid rgba(var(--accent), 0.22);
-    background:
-        linear-gradient(135deg, rgba(var(--accent), 0.06), rgba(var(--theme-secondary), 0.03)),
-        var(--color-bg-card);
-    box-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.04) inset,
-        0 18px 40px rgba(0, 0, 0, 0.28);
-    transition: border-color var(--theme-transition), box-shadow var(--theme-transition);
-}
-
-.about-image-frame::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(180deg, transparent 62%, rgba(0, 0, 0, 0.05) 100%);
-}
-
-.about-image {
-    display: block;
+.project {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: center 58%;
-    background: var(--color-bg-elevated);
+    border-radius: 18px;
+    padding: clamp(9px, .9vw, 14px);
+    background: var(--card);
+    box-shadow: 0 2px 3px #16204712, 0 13px 28px -9px #132f7840;
+    transition: transform .32s ease, box-shadow .32s;
 }
-
-.about-copy {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-lg);
-    justify-self: start;
-    max-width: 58ch;
+.project:is(:hover,:focus-visible) {
+    transform: translateY(-7px);
+    box-shadow: 0 3px 4px #16204712, 0 18px 36px -9px #132f7859;
 }
-
-.about-copy p {
-    max-width: 54ch;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-lg);
-    line-height: 1.68;
+h2 { font-size: clamp(34px, 3.05vw, 46px); line-height: 1.06; letter-spacing: -.05em; font-weight: 680 }
+.text-link { min-height: 44px; font-size: 16px }
+.text-link svg { color: var(--accent); width: 23px; height: 23px }
+#work { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 36px 2vw }
+.cover { display: block; position: relative; aspect-ratio: 1.8; overflow: hidden; border-radius: 10px; background: var(--line) }
+.cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .45s }
+.project-name { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: clamp(19px,1.55vw,24px); font-weight: 650; letter-spacing: -.04em; line-height: 1.15; margin: 18px 9px 5px }
+.project-name svg { transition: transform .25s }
+.category { margin: 0 9px 10px; color: var(--body); font-size: 15px }
+.project:is(:hover,:focus-visible) .project-name { color: var(--accent) }
+.project:is(:hover,:focus-visible) svg { transform: translate(2px,-2px) rotate(-45deg) }
+.cover .alternate { position: absolute; inset: 0; opacity: 0; transition: opacity .35s, transform .45s }
+@media (hover:hover) {
+    .project:hover img { transform: scale(1.03) }
+    .project:hover .alternate { opacity: 1 }
 }
-
-.about-inline-link {
-    color: var(--color-text);
-    text-decoration: underline;
-    text-decoration-color: rgba(var(--accent), 0.55);
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.18em;
-    transition: color var(--transition-base), text-decoration-color var(--transition-base);
-}
-
-.about-inline-link:hover,
-.about-inline-link:focus-visible {
-    color: rgb(var(--accent));
-    text-decoration-color: rgb(var(--accent));
-}
-
-@media (max-width: 980px) {
-    .about-layout {
-        grid-template-columns: 1fr;
-        max-width: 680px;
-    }
-
-    .about-media,
-    .about-copy {
-        justify-self: center;
-    }
-
-    .about-media {
-        width: min(100%, 520px);
-    }
-}
-
-@media (max-width: 560px) {
-    .about-copy p {
-        font-size: var(--font-size-base);
-    }
-}
-
-/* Individual project inquiries */
-.services-section {
-    padding: var(--space-4xl) 0;
-    scroll-margin-top: 5rem;
-}
-.services-head {
-    max-width: 52rem;
-    margin: 0 auto;
-    text-align: center;
-}
-.services-head .section-title { text-wrap: balance; }
-.services-lead {
-    margin: var(--space-lg) auto 0;
-    max-width: 64ch;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-lg);
-    line-height: 1.7;
-}
-.services-cta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--space-md);
-    margin-top: var(--space-xl);
-}
-.services-grid + .services-cta {
-    margin-top: var(--space-2xl);
-}
-
-/* Three offer cards. No prices on purpose, the meta line gives a feel for
-   scope instead. */
-.services-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-lg);
-    margin: var(--space-2xl) 0 0;
+.cover.imkerei img { object-position: 22% }
+.cover.e46customz img { object-position: 34% }
+.senihelp24 { background-color: #293948 }
+.senihelp24 img { object-fit: contain; padding: 14% }
+#filters { display: flex; gap: 6px; margin: 0 0 24px; flex-wrap: wrap }
+#filters button { font-size: 14px; padding: 10px 16px; border-radius: 24px; font-weight: 550; border: 1px solid transparent; background: var(--card) }
+#filters [aria-pressed=true] { color: var(--paper); background: var(--ink); border-color: var(--ink) }
+#filters button:hover { border-color: var(--ink) }
+#expand[aria-expanded=true] svg { transform: rotate(180deg) }
+/* Project details */
+html:has(dialog[open]) { overflow: hidden }
+dialog {
+    --inset: clamp(20px,3vw,34px);
+    width: min(92%, 890px, max(640px, 100dvh));
+    max-width: none;
+    max-height: calc(100dvh - 40px);
     padding: 0;
-    list-style: none;
+    border: 0;
+    border-radius: 24px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 24px 90px #070d2340;
+    overscroll-behavior: contain;
 }
-.service-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
-    padding: var(--space-xl);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background: var(--color-bg-card);
-    transition: border-color var(--duration-base) var(--ease-out);
-}
-.service-card:hover {
-    border-color: rgba(var(--accent), 0.45);
-}
-/* ── Service illustrations ──────────────────────────────────────────────
-   Hand-drawn motifs on a 120 grid, same system as the senihelp24 art:
-   the classes say what a shape is, the tokens below say how it looks.
-     f = main fill, f2 = light fill (paper), a = warm accent, d = ink fill,
-     l = thin detail line, dash = dotted line, s = hatch shadow,
-     hl = marker stroke, blob = soft backdrop, star = sparkle.
-   Main and light fills mix --accent into the card colour, so the art
-   follows the scroll-driven project theme like the rest of the section.
-   The tokens live on the section because the hatch pattern (.ilu-defs)
-   sits outside the art and has to read them too. */
-.services-section {
-    --ilu-ink: #e6ebf4;
-    --ilu-main: rgba(var(--accent), 0.55);
-    --ilu-light: var(--color-bg-elevated);
-    --ilu-accent: #f5b84b;
-}
-@supports (color: color-mix(in srgb, red, blue)) {
-    .services-section {
-        --ilu-main: color-mix(in srgb, rgb(var(--accent)) 58%, var(--color-bg-card));
-        --ilu-light: color-mix(in srgb, rgb(var(--accent)) 12%, var(--color-bg-card));
-    }
-    html[data-color-scheme="light"] .services-section {
-        --ilu-main: color-mix(in srgb, rgb(var(--accent)) 42%, #ffffff);
-    }
-}
-html[data-color-scheme="light"] .services-section {
-    --ilu-ink: #0b1220;
-    --ilu-light: #ffffff;
-    --ilu-accent: #f2a93b;
-}
-.ilu-defs {
-    position: absolute;
-    width: 0;
-    height: 0;
-    overflow: hidden;
-}
-.ilu-hatch-line {
-    stroke: var(--ilu-ink);
-    stroke-width: 1;
-    stroke-opacity: 0.7;
-}
-.service-art {
-    display: block;
-    flex-shrink: 0;
-    align-self: center;
-    width: 120px;
-    height: 120px;
-    margin: 0 auto var(--space-xs);
-    overflow: visible;
-}
-.service-art :is(.f, .f2, .a, .d, .l) { stroke: var(--ilu-ink); }
-.service-art .f { fill: var(--ilu-main); }
-.service-art .f2 { fill: var(--ilu-light); }
-.service-art .a { fill: var(--ilu-accent); }
-.service-art .d { fill: var(--ilu-ink); }
-.service-art .l { stroke-width: 1.5; }
-.service-art .dash { stroke-dasharray: 1 5; stroke-width: 2.4; }
-.service-art .s { fill: url(#ilu-hatch); stroke: none; }
-.service-art .star { stroke-width: 1.2; }
-.service-art .blob {
-    fill: rgba(var(--accent), 0.1);
-    stroke: none;
-}
-.service-art .hl {
-    stroke: var(--ilu-accent);
-    stroke-width: 6;
-    stroke-opacity: 0.85;
-}
-/* Cursor inverts the ink so it reads on any fill below it. */
-.service-art .cursor {
-    fill: var(--ilu-ink);
-    stroke: var(--color-bg-card);
-    stroke-width: 1.6;
-}
-
-/* Small hover moments, transform only: the cursor clicks, the toggle
-   switches on, the gear turns. */
-.service-art :is(.cursor, .knob, .gear) {
-    transform-box: fill-box;
-    transform-origin: center;
-    transition: transform var(--duration-slow) var(--ease-out);
-}
-.service-art .gear { transition-duration: 900ms; }
-.service-card:hover .cursor { transform: translate(-2px, -3px); }
-.service-card:hover .knob { transform: translateX(7px); }
-.service-card:hover .gear { transform: rotate(45deg); }
-@media (prefers-reduced-motion: reduce) {
-    .service-art :is(.cursor, .knob, .gear) { transition: none; }
-}
-/* Art, title, lead and meta sit on the card's centre line; the check list
-   stays left-aligned (as a centred block) because ragged centred bullets
-   are hard to scan. */
-.service-title,
-.service-desc,
-.service-meta {
-    text-align: center;
-}
-.service-desc { text-wrap: balance; }
-.service-title {
-    margin: 0;
-    font-size: var(--font-size-xl);
-    font-weight: 700;
-    color: var(--color-text);
-}
-.service-desc {
-    margin: 0;
-    color: var(--color-text-secondary);
-    line-height: 1.6;
-}
-.service-list {
+dialog::backdrop { background: rgb(13 20 38 / 55%); backdrop-filter: blur(7px) }
+dialog[open] { animation: enter .24s cubic-bezier(.2,.8,.25,1) }
+@keyframes enter { from { opacity: 0; transform: translateY(12px) scale(.98) } }
+.dialog-head {
     display: grid;
-    align-self: center;
-    gap: var(--space-sm);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-.service-list li {
-    position: relative;
-    padding-left: 1.6rem;
-    color: var(--color-text);
-    font-size: var(--font-size-sm);
-    line-height: 1.55;
-}
-/* Check mark drawn with borders, so it follows the theme accent. */
-.service-list li::before {
-    content: '';
-    position: absolute;
-    left: 0.2rem;
-    top: 0.3em;
-    width: 0.4rem;
-    height: 0.75rem;
-    border: solid rgb(var(--accent));
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg);
-}
-.service-meta {
-    margin: auto 0 0;
-    padding-top: var(--space-md);
-    border-top: 1px solid var(--color-border);
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-}
-
-@media (max-width: 960px) {
-    .services-grid {
-        grid-template-columns: minmax(0, 1fr);
-        max-width: 40rem;
-        margin-inline: auto;
-    }
-}
-
-@media (max-width: 560px) {
-    .service-card {
-        padding: var(--space-lg);
-    }
-    .service-art {
-        width: 104px;
-        height: 104px;
-    }
-}
-.contact-form-note {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
-    line-height: 1.6;
-}
-.contact-form-note a {
-    color: rgb(var(--accent));
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-}
-
-/* ═══════════════════════════════════════════════
-   TECH STACK: LOGO-TABELLE
-   Mehrfarbige Originale sind Bilder: --ti-img, dazu --ti-img-l, wenn die
-   Marke dunkle Teile hat, die im Dark mode verschwaenden. Einfarbige Marken
-   bleiben Masken: --ti-i ist die Datei, --ti-c die Farbe im Dark mode,
-   --ti-cl im hellen Modus; beides die offizielle Markenfarbe, nur dort
-   angepasst, wo sie unter 3.2:1 gegen den Grund fiel.
-   Quellen: devicon 2.17.0 (MIT), Simple Icons (CC0), LobeHub Icons 1.95.0
-   (MIT) fuer Codex, vectorlogo.zone fuer Phaser. RAG, AI Agents, SQL,
-   LLM APIs, Prompt Engineering und GitHub Spark haben kein offizielles
-   Logo und sind gezeichnet.
-   ═══════════════════════════════════════════════ */
-.ti-astro { --ti-img: url(../img/tech/astro-inverse.svg); --ti-img-l: url(../img/tech/astro.svg); }
-.ti-phaser { --ti-img: url(../img/tech/phaser.svg); }
-.ti-codex { --ti-img: url(../img/tech/codex.svg); }
-.ti-rag { --ti-img: url(../img/tech/rag.svg); }
-.ti-aiagents { --ti-img: url(../img/tech/aiagents.svg); }
-.ti-python { --ti-img: url(../img/tech/python.svg); }
-.ti-sql { --ti-img: url(../img/tech/sql.svg); }
-.ti-delphi { --ti-img: url(../img/tech/delphi.svg); }
-.ti-java { --ti-img: url(../img/tech/java.svg); }
-.ti-typescript { --ti-img: url(../img/tech/typescript.svg); }
-.ti-vite { --ti-img: url(../img/tech/vite.svg); }
-.ti-html5 { --ti-img: url(../img/tech/html5.svg); }
-.ti-css3 { --ti-img: url(../img/tech/css3.svg); }
-.ti-tauri { --ti-img: url(../img/tech/tauri.svg); }
-.ti-nodejs { --ti-img: url(../img/tech/nodejs.svg); }
-.ti-fastapi { --ti-img: url(../img/tech/fastapi.svg); }
-.ti-supabase { --ti-img: url(../img/tech/supabase.svg); }
-.ti-postgresql { --ti-img: url(../img/tech/postgresql.svg); }
-.ti-playwright { --ti-img: url(../img/tech/playwright.svg); }
-.ti-githubactions { --ti-img: url(../img/tech/githubactions.svg); }
-.ti-vscode { --ti-img: url(../img/tech/vscode.svg); }
-
-.ti-threejs { --ti-i: url(../img/tech/threejs.svg); --ti-c: #E9E9EE; --ti-cl: #131318; }
-.ti-gsap { --ti-i: url(../img/tech/gsap.svg); --ti-c: #0AE448; --ti-cl: #0E100F; }
-.ti-claude { --ti-i: url(../img/tech/claude.svg); --ti-c: #D97757; --ti-cl: #D56946; }
-.ti-docker { --ti-i: url(../img/tech/docker.svg); --ti-c: #2496ED; --ti-cl: #138CE8; }
-.ti-git { --ti-i: url(../img/tech/git.svg); --ti-c: #F03C2E; --ti-cl: #F03C2E; }
-.ti-react { --ti-i: url(../img/tech/react.svg); --ti-c: #61DAFB; --ti-cl: #0594BB; }
-.ti-nextjs { --ti-i: url(../img/tech/nextjs.svg); --ti-c: #E9E9EE; --ti-cl: #131318; }
-.ti-tailwind { --ti-i: url(../img/tech/tailwind.svg); --ti-c: #06B6D4; --ti-cl: #0595AE; }
-.ti-radix { --ti-i: url(../img/tech/radix.svg); --ti-c: #E9E9EE; --ti-cl: #131318; }
-.ti-framer { --ti-i: url(../img/tech/framer.svg); --ti-c: #E9E9EE; --ti-cl: #131318; }
-.ti-electron { --ti-i: url(../img/tech/electron.svg); --ti-c: #47848F; --ti-cl: #47848F; }
-.ti-express { --ti-i: url(../img/tech/express.svg); --ti-c: #E9E9EE; --ti-cl: #131318; }
-.ti-prisma { --ti-i: url(../img/tech/prisma.svg); --ti-c: #E9E9EE; --ti-cl: #131318; }
-.ti-stripe { --ti-i: url(../img/tech/stripe.svg); --ti-c: #635BFF; --ti-cl: #635BFF; }
-.ti-rust { --ti-i: url(../img/tech/rust.svg); --ti-c: #E9E9EE; --ti-cl: #131318; }
-.ti-svn { --ti-i: url(../img/tech/svn.svg); --ti-c: #809CC9; --ti-cl: #6788BE; }
-.ti-llmapi { --ti-i: url(../img/tech/llmapi.svg); --ti-c: #10A37F; --ti-cl: #0F9977; }
-.ti-cursor { --ti-i: url(../img/tech/cursor.svg); --ti-c: #E9E9EE; --ti-cl: #131318; }
-.ti-copilot { --ti-i: url(../img/tech/copilot.svg); --ti-c: #E9E9EE; --ti-cl: #131318; }
-.ti-mcp { --ti-i: url(../img/tech/mcp.svg); --ti-c: #E9E9EE; --ti-cl: #131318; }
-.ti-ollama { --ti-i: url(../img/tech/ollama.svg); --ti-c: #E9E9EE; --ti-cl: #131318; }
-.ti-prompt { --ti-i: url(../img/tech/prompt.svg); --ti-c: #F2A03D; --ti-cl: #C7730D; }
-.ti-n8n { --ti-i: url(../img/tech/n8n.svg); --ti-c: #EA4B71; --ti-cl: #EA4B71; }
-.ti-spark { --ti-i: url(../img/tech/spark.svg); --ti-c: #FF7A45; --ti-cl: #F94700; }
-
-/* Hover-Schein der Hauptgruppe in der Markenfarbe, als RGB-Tripel. */
-.stack-item:has(> .ti-astro) { --glow: 188, 82, 238; }
-.stack-item:has(> .ti-threejs) { --glow: 233, 233, 238; }
-.stack-item:has(> .ti-gsap) { --glow: 10, 228, 72; }
-.stack-item:has(> .ti-phaser) { --glow: 142, 68, 224; }
-.stack-item:has(> .ti-claude) { --glow: 217, 119, 87; }
-.stack-item:has(> .ti-codex) { --glow: 57, 65, 255; }
-.stack-item:has(> .ti-rag) { --glow: 45, 212, 191; }
-.stack-item:has(> .ti-aiagents) { --glow: 139, 92, 246; }
-.stack-item:has(> .ti-python) { --glow: 55, 118, 171; }
-.stack-item:has(> .ti-docker) { --glow: 36, 150, 237; }
-.stack-item:has(> .ti-sql) { --glow: 59, 130, 246; }
-.stack-item:has(> .ti-git) { --glow: 240, 60, 46; }
-.stack-item:has(> .ti-delphi) { --glow: 230, 36, 49; }
-.stack-item:has(> .ti-java) { --glow: 234, 45, 46; }
-
-/* TECH STACK: LAYOUT
-   Hauptgruppe (.stack-core) als grosse Kacheln in drei thematischen Reihen,
-   darunter die uebrigen Tools (.stack-more) als kleine Pills. Auf dem Desktop
-   steht der Reihentitel links und die Kacheln fuellen die Zeile, damit die
-   Reihen mit vier und mit sechs Eintraegen buendig abschliessen. */
-.stack-core,
-.stack-more {
-    max-width: 1100px;
-    margin-left: auto;
-    margin-right: auto;
-}
-
-.stack-core {
-    display: grid;
-    gap: 14px;
-}
-
-.stack-row {
-    display: grid;
-    grid-template-columns: 170px minmax(0, 1fr);
+    grid-template-columns: minmax(0,1fr) auto auto;
     align-items: center;
-    gap: 24px;
+    gap: 20px;
+    padding: 26px var(--inset) 22px;
+    background: var(--paper);
+    position: sticky;
+    top: 0;
+    z-index: 1;
 }
-
-.stack-row-items,
-.stack-more-items {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+h3 { font-size: clamp(26px,3vw,40px); letter-spacing: -.05em; line-height: 1.1; overflow-wrap: anywhere }
+.dialog-head h3 { font-weight: 680; text-wrap: balance }
+.dialog-head p { color: var(--body); font-size: 15px; margin-top: 6px }
+.close,.top { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink); border: 1px solid var(--line) }
+.close { grid-area: 1 / 3 }
+.close::before,.close::after { content: ""; grid-area: 1/1; width: 18px; height: 2px; background: currentColor; transform: rotate(45deg) }
+.close::after { transform: rotate(-45deg) }
+.close:hover,.top:hover { background: var(--blue); color: white }
+.views { display: flex; gap: 20px; margin-right: 8px }
+.views button { min-height: 44px; color: var(--body); font-size: 15px; font-weight: 550; border-radius: 5px }
+.views button:focus-visible { outline-offset: 2px }
+.views button:hover { color: var(--accent) }
+.views [aria-pressed=true] {
+    color: var(--ink);
+    text-decoration: underline 2px var(--accent);
+    text-underline-offset: 7px;
 }
-
-.stack-row-items {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    gap: 14px;
-}
-
-.stack-row-title,
-.stack-more-title {
-    margin: 0;
-    color: var(--color-text-quiet);
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-}
-
-.stack-item,
-.stack-chip {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-    transition: transform var(--duration-base) var(--ease-out),
-                color var(--duration-base) var(--ease-out),
-                background-color var(--duration-base) var(--ease-out),
-                border-color var(--duration-base) var(--ease-out),
-                box-shadow var(--duration-base) var(--ease-out);
-}
-
-.stack-item {
+.preview { margin-inline: var(--inset); border-radius: 13px; overflow: hidden; aspect-ratio: 2 }
+.preview.medieval { aspect-ratio: 1600 / 896 }
+.preview img { width: 100%; height: 100%; display: block; object-fit: contain }
+.comparison {
+    --reveal: 55%;
     position: relative;
     isolation: isolate;
-    flex-direction: column;
-    justify-content: center;
-    gap: 12px;
-    min-height: 132px;
-    padding: 20px 10px 16px;
+    aspect-ratio: 16 / 10;
     overflow: hidden;
-    color: var(--color-text);
-    font-size: 14px;
-    font-weight: 500;
-    text-align: center;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 18px;
+}
+.comparison .compare-new,.comparison input { position: absolute; inset: 0 }
+.comparison .compare-new { clip-path: inset(0 calc(100% - var(--reveal)) 0 0) }
+.comparison img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top }
+.comparison span {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    padding: 5px 10px;
+    background: white;
+    color: #151515;
+    border-radius: 6px;
+    font-size: clamp(12px,1.2vw,15px);
+    font-weight: 600;
+    transition: opacity .12s;
+}
+.comparison.show-old .compare-new span,.comparison.show-new .compare-old { opacity: 0 }
+.comparison .compare-old { left: auto; right: 12px; color: white; background: #151515 }
+.comparison input { width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y pinch-zoom }
+.compare-handle {
+    position: absolute;
+    inset-block: 0;
+    left: var(--reveal);
+    width: 3px;
+    transform: translateX(-50%);
+    background: white;
+    box-shadow: 0 0 10px #0003;
+    display: grid;
+    place-content: center;
+}
+.compare-handle svg { background: white; color: #151515; padding: 10px; width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 2px 14px #0003 }
+.comparison:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px }
+.comparison:is(:hover,:focus-within) .compare-handle svg { color: var(--blue) }
+#imkerei-preview { width: min(92%, 848px, max(570px, 90dvh)) }
+#imkerei-preview .comparison { aspect-ratio: 1.88 }
+@media (max-width: 680px) {
+    #imkerei-preview { width: calc(100% - 24px) }
+    #imkerei-preview .comparison { aspect-ratio: 16 / 10 }
+    .comparison span { left: 7px; bottom: 7px; padding: 4px 7px }
+    .comparison .compare-old { right: 7px }
+    .compare-handle svg { width: 36px; height: 36px; padding: 7px }
+}
+@media (min-width: 740px) and (max-height: 660px) {
+    #imkerei-preview { width: min(96%,1120px) }
+}
+.dialog-head:has(.views) + .preview img { touch-action: pan-y pinch-zoom }
+.description { padding: 22px var(--inset) 30px }
+.description p { color: var(--body); line-height: 1.65; font-size: 17px; text-wrap: pretty }
+.links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 26px; margin-top: 22px }
+.links .pill.primary { height: 50px; padding-inline: 22px; gap: 12px }
+.links .text-link { gap: 7px }
+.links svg { width: 20px; height: 20px }
+@media (max-width: 680px) {
+    dialog { --inset: 20px; width: calc(100% - 24px); max-height: calc(100dvh - 24px); border-radius: 20px }
+    .dialog-head { grid-template-columns: minmax(0,1fr) auto; gap: 6px 12px; padding-block: 20px 16px }
+    .dialog-head:has(.views) { padding-bottom: 8px }
+    .dialog-head p { font-size: 14px; margin-top: 4px }
+    .close { grid-column: 2; align-self: start }
+    .views { grid-column: 1/-1; gap: 24px }
+    .preview { margin-inline: 12px; border-radius: 10px }
+    .description { padding-block: 17px 22px }
+    .description p { font-size: 16px; line-height: 1.55 }
+    .links { gap: 8px 16px; margin-top: 18px }
+    .links .pill.primary { height: 46px; font-size: 15px; padding-inline: 16px; gap: 7px }
+}
+@media (max-width: 369px) {
+    dialog { --inset: 16px }
+    .dialog-head { padding-top: 16px }
+    .dialog-head h3 { font-size: 24px }
+    .description { padding-block: 14px 16px }
+    .links { gap: 6px 12px; margin-top: 14px }
+    .links .pill.primary,.links .text-link { font-size: 14px; gap: 5px }
+    .links .pill.primary { padding-inline: 12px }
+    .links svg { width: 17px }
+}
+/* Keep the image and actions together in short, wide windows. */
+@media (min-width: 740px) and (max-height: 660px) {
+    dialog { width: min(96%,1120px); max-height: calc(100dvh - 24px) }
+    .project-detail {
+        display: grid;
+        grid-template-columns: minmax(0,1fr) 44%;
+        align-items: center;
+        column-gap: 24px;
+        padding: 22px;
+    }
+    .dialog-head {
+        grid-column: 2;
+        grid-template-columns: minmax(0,1fr) auto;
+        align-self: end;
+        position: static;
+        padding: 0;
+        gap: 4px 10px;
+    }
+    .dialog-head h3 { font-size: clamp(24px, 2.7vw, 32px) }
+    .dialog-head p { font-size: 14px; margin-top: 4px }
+    .close { grid-column: 2; align-self: start }
+    .views { grid-column: 1/-1 }
+    .preview { margin: 0; grid-area: 1 / 1 / 3 / 2 }
+    .description { padding: 10px 0 0; align-self: start }
+    .description p { font-size: 16px; line-height: 1.5 }
+    .links { margin-top: 16px; gap: 6px 16px }
+    .links .pill.primary { padding-inline: 15px; height: 46px; gap: 6px; font-size: 15px }
+    .links .text-link { gap: 4px; font-size: 15px }
+}
+@media (max-height: 420px) {
+    .dialog-head { position: static }
+}
+.address,.place { display: flex; align-items: center; gap: 6px; width: fit-content; min-height: 44px; font-weight: 600; color: var(--accent) }
+.address:hover,.place:hover,footer a:hover { text-decoration: underline; text-underline-offset: .22em }
+
+/* About, services and contact */
+#about,.split { display: grid; grid-template-columns: 39% 53%; justify-content: space-between }
+#about { grid-template-rows: min-content 1fr; align-items: start }
+#about > img {
+    grid-area: 1 / 1 / 3;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 50% 66%;
+    border-radius: 16px;
+}
+.story p,.split p { font-size: clamp(16px,1.25vw,19px); line-height: 1.7; margin-top: 20px; color: var(--body); max-width: 60ch }
+.story a,form a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px }
+
+/* Tech Stack */
+#about { padding-bottom: clamp(20px, 2vw, 32px) }
+#skills { padding-bottom: 0 }
+.stack-more { border-bottom: 0 }
+.stack-stage { position: relative; isolation: isolate; overflow: clip }
+.stack-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: clamp(24px, 3vw, 42px);
+}
+#stackMotion {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+}
+#stackMotion:hover { color: var(--accent) }
+#stackMotion[aria-pressed=true] path:last-child,
+#stackMotion[aria-pressed=false] path:first-child { display: none }
+.stack-wave {
+    position: absolute;
+    z-index: -1;
+    inset: 0 -12% 0;
+    pointer-events: none;
+    opacity: .29;
+    mask: url(../img/backgrounds/hero-energy-900.webp) center / 100% 100% no-repeat;
+    background-color: var(--tone, transparent);
+    transition: background-color .45s;
+}
+.stack-wave::before {
+    content: "";
+    position: absolute;
+    inset: 0 -100% 0 0;
+    background: linear-gradient(110deg, #2960ff, #00aadd, #794aff, #2864ff, #13bfc9);
+    transition: opacity .45s;
+}
+.stack-wave.tinted::before { opacity: 0 }
+[data-color-scheme=dark] .stack-wave { opacity: .5 }
+@media (prefers-reduced-motion: no-preference) {
+    .stack-wave { animation: stack-drift 8s ease-in-out infinite alternate paused }
+    .stack-wave::before { animation: stack-colors 6s ease-in-out infinite alternate paused }
+    .stack-wave.flowing:not(.paused),.stack-wave.flowing:not(.paused)::before { animation-play-state: running }
+    @keyframes stack-drift {
+        from { transform: translate(-6%, 5%) }
+        to { transform: translate(6%, -4%) scaleY(.88) }
+    }
+    @keyframes stack-colors { to { transform: translateX(-50%) } }
+    .stack-row.entered li::before { animation: stack-arrive .56s ease-out backwards }
+    .stack-row li:nth-child(2)::before { animation-delay: 55ms }
+    .stack-row li:nth-child(3)::before { animation-delay: 110ms }
+    .stack-row li:nth-child(4)::before { animation-delay: 165ms }
+    .stack-row li:nth-child(5)::before { animation-delay: 220ms }
+    .stack-row li:nth-child(6)::before { animation-delay: 275ms }
+    @keyframes stack-arrive {
+        from { opacity: 0; translate: 0 12px; scale: .78 }
+        60% { opacity: 1; translate: 0 -2px; scale: 1.06 }
+        to { translate: 0; scale: 1 }
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    #stackMotion { display: none }
+}
+.stack-row,.stack-more { border-top: 1px solid var(--line) }
+.stack-row {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 25% 1fr;
+    padding-block: clamp(22px, 2.2vw, 34px);
+}
+.stack-row h3,.stack-more summary {
+    font-weight: 600;
+    font-size: clamp(17px, 1.45vw, 22px);
+    letter-spacing: -.035em;
+}
+#skills ul { display: grid; padding: 0; list-style: none }
+.stack-row ul { grid-auto-columns: minmax(0,1fr); grid-auto-flow: column }
+#skills li { display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.3; font-weight: 520 }
+.stack-row li { flex-direction: column; text-align: center }
+#skills li::before {
+    content: "";
+    width: var(--size, clamp(42px, 3.6vw, 54px));
+    aspect-ratio: 1;
+    flex-shrink: 0;
+    background: var(--light, transparent) var(--image-light, var(--image, none)) center / contain no-repeat;
+    mask: var(--mask, none) center / contain no-repeat;
+    transition: transform .32s cubic-bezier(.2,.8,.25,1.3);
+}
+[data-color-scheme=dark] #skills li::before {
+    background-color: var(--dark, var(--light, transparent));
+    background-image: var(--image, none);
+}
+@media (hover: hover) {
+    .stack-row li:hover::before { transform: translateY(-4px) scale(1.13) }
+}
+#skills .stack-more ul {
+    --size: 23px;
+    grid-template-columns: repeat(auto-fit, minmax(min(215px,100%),1fr));
+    gap: 22px 16px;
+    padding-block: 10px 32px;
+}
+@media (max-width: 960px) {
+    .stack-row { grid-template-columns: 1fr; gap: 24px }
+    #skills li { font-size: 14px }
+}
+@media (max-width: 600px) {
+    .stack-row { --size: clamp(32px, 9.5vw, 42px); padding-block: 24px }
+    .stack-row:last-child ul { grid-auto-flow: row; grid-template-columns: repeat(3,1fr); row-gap: 24px }
+    #skills li { font-size: clamp(12px,3.3vw,14px); gap: 9px }
+    #skills .stack-more ul { grid-template-columns: 1fr 1fr; --size: 20px }
+    .stack-wave { inset-inline: -50% }
 }
 
-/* Schein in der Markenfarbe, nur beim Hover. --glow setzt die Logo-Tabelle
-   pro Eintrag als RGB-Tripel, ohne Eintrag gilt die Projektfarbe. */
-.stack-item::before {
+.ti-astro { --image: url(../img/tech/astro-inverse.svg); --image-light: url(../img/tech/astro.svg); }
+.ti-threejs { --mask: url(../img/tech/threejs.svg); --dark: #E9E9EE; --light: #131318; }
+.ti-gsap { --mask: url(../img/tech/gsap.svg); --dark: #0AE448; --light: #0E100F; }
+.ti-phaser { --image: url(../img/tech/phaser.svg); }
+.ti-claude { --mask: url(../img/tech/claude.svg); --dark: #D97757; --light: #D56946; }
+.ti-codex { --image: url(../img/tech/codex.svg); }
+.ti-rag { --image: url(../img/tech/rag.svg); }
+.ti-aiagents { --image: url(../img/tech/aiagents.svg); }
+.ti-python { --image: url(../img/tech/python.svg); }
+.ti-docker { --mask: url(../img/tech/docker.svg); --dark: #2496ED; --light: #138CE8; }
+.ti-sql { --image: url(../img/tech/sql.svg); }
+.ti-git { --mask: url(../img/tech/git.svg); --light: #F03C2E; }
+.ti-delphi { --image: url(../img/tech/delphi.svg); }
+.ti-java { --image: url(../img/tech/java.svg); }
+.ti-react { --mask: url(../img/tech/react.svg); --dark: #61DAFB; --light: #0594BB; }
+.ti-typescript { --image: url(../img/tech/typescript.svg); }
+.ti-nextjs { --mask: url(../img/tech/nextjs.svg); --dark: #E9E9EE; --light: #131318; }
+.ti-vite { --image: url(../img/tech/vite.svg); }
+.ti-tailwind { --mask: url(../img/tech/tailwind.svg); --dark: #06B6D4; --light: #0595AE; }
+.ti-radix { --mask: url(../img/tech/radix.svg); --dark: #E9E9EE; --light: #131318; }
+.ti-framer { --mask: url(../img/tech/framer.svg); --dark: #E9E9EE; --light: #131318; }
+.ti-html5 { --image: url(../img/tech/html5.svg); }
+.ti-css3 { --image: url(../img/tech/css3.svg); }
+.ti-tauri { --image: url(../img/tech/tauri.svg); }
+.ti-electron { --mask: url(../img/tech/electron.svg); --light: #47848F; }
+.ti-nodejs { --image: url(../img/tech/nodejs.svg); }
+.ti-fastapi { --image: url(../img/tech/fastapi.svg); }
+.ti-express { --mask: url(../img/tech/express.svg); --dark: #E9E9EE; --light: #131318; }
+.ti-supabase { --image: url(../img/tech/supabase.svg); }
+.ti-postgresql { --image: url(../img/tech/postgresql.svg); }
+.ti-prisma { --mask: url(../img/tech/prisma.svg); --dark: #E9E9EE; --light: #131318; }
+.ti-stripe { --mask: url(../img/tech/stripe.svg); --light: #635BFF; }
+.ti-rust { --mask: url(../img/tech/rust.svg); --dark: #E9E9EE; --light: #131318; }
+.ti-playwright { --image: url(../img/tech/playwright.svg); }
+.ti-githubactions { --image: url(../img/tech/githubactions.svg); }
+.ti-svn { --mask: url(../img/tech/svn.svg); --dark: #809CC9; --light: #6788BE; }
+.ti-llmapi { --mask: url(../img/tech/llmapi.svg); --dark: #10A37F; --light: #0F9977; }
+.ti-cursor { --mask: url(../img/tech/cursor.svg); --dark: #E9E9EE; --light: #131318; }
+.ti-copilot { --mask: url(../img/tech/copilot.svg); --dark: #E9E9EE; --light: #131318; }
+.ti-mcp { --mask: url(../img/tech/mcp.svg); --dark: #E9E9EE; --light: #131318; }
+.ti-ollama { --mask: url(../img/tech/ollama.svg); --dark: #E9E9EE; --light: #131318; }
+.ti-prompt { --mask: url(../img/tech/prompt.svg); --dark: #F2A03D; --light: #C7730D; }
+.ti-vscode { --image: url(../img/tech/vscode.svg); }
+.ti-n8n { --mask: url(../img/tech/n8n.svg); --light: #EA4B71; }
+.ti-spark { --mask: url(../img/tech/spark.svg); --dark: #FF7A45; --light: #F94700; }
+
+/* Services */
+.services-head { display: grid; grid-template-columns: 39% 53%; justify-content: space-between }
+.services-head p,.service p { color: var(--body); line-height: 1.65; text-wrap: pretty }
+.services-head p { font-size: clamp(16px,1.25vw,19px); max-width: 60ch }
+.services {
+    --gutter: clamp(12px,2vw,33px);
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    margin: calc(clamp(36px,4vw,60px) - 18px) calc(-1 * var(--gutter)) -18px;
+}
+.service {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px var(--gutter);
+    border-radius: 16px;
+    background-color: color-mix(in srgb, var(--highlight, var(--paper)) 7%, var(--paper));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--highlight, transparent) 38%, transparent);
+    transition: background-color .2s, box-shadow .2s;
+}
+.service + .service::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: 18px auto 18px -1px;
+    width: 1px;
+    background: var(--line);
+    opacity: var(--divider, 1);
+    transition: opacity .16s;
+}
+.service:has(:focus-visible),.service:active {
+    --highlight: var(--accent);
+    --divider: 0;
+    z-index: 1;
+}
+@media (hover: hover) {
+    .service:hover { --highlight: var(--accent); --divider: 0; z-index: 1 }
+}
+.service h3 { font-size: clamp(21px,1.9vw,29px); letter-spacing: -.04em; font-weight: 650 }
+.service p { margin: 14px 0 12px; font-size: clamp(16px,1.16vw,18px) }
+.service .text-link { margin-top: auto; gap: 7px; color: var(--highlight, var(--ink)) }
+.service .text-link::after {
     content: "";
     position: absolute;
     inset: 0;
+    z-index: 1;
+    border-radius: 16px;
+}
+.service .text-link:focus-visible { outline-offset: 2px; border-radius: 4px }
+.service .text-link svg { width: 20px; transition: translate .24s }
+.service .text-link:is(:hover,:focus-visible) svg { translate: 2px -2px }
+.service-art {
+    display: block;
+    width: min(100%, 305px);
+    height: auto;
+    align-self: center;
+    margin-bottom: clamp(22px,2.1vw,32px);
+    stroke: var(--ink);
+    stroke-width: 2.4;
+    --tint: #a4c0ff;
+    --sky: #e6efff;
+    --sun: #ffbd52;
+}
+[data-color-scheme=dark] .service-art { --tint: #375cb9; --sky: #233559; --sun: #ffc669 }
+.service-art .sheet { fill: var(--surface) }
+.service-art .sky { fill: var(--sky) }
+.service-art .amber { fill: var(--sun) }
+.service-art .tint { fill: var(--tint) }
+.service-art .blue { fill: var(--blue) }
+.service-art .solid,.service-art .pointer { fill: var(--ink); stroke: none }
+.service-art .pointer { stroke: var(--paper); stroke-width: 1.8 }
+.service-art .fine { stroke-width: 1.6 }
+.service-art .tick { stroke-width: 4; stroke: white }
+.service-art .gear { stroke-width: 1.3 }
+.service-art .dotted { stroke-dasharray: 1 5 }
+.service-art .highlight { fill: var(--sun); stroke: none }
+.service-art .reply { fill: white; stroke: none }
+[data-color-scheme=dark] .service-art .highlight { fill: #986118 }
+@media (prefers-reduced-motion: no-preference) {
+    .playing .pointer { animation: click-site 2s ease-in-out }
+    .playing .click-target { transform-origin: center; transform-box: fill-box; animation: press-site .42s .74s ease-in-out }
+    .playing .phone { animation: phone-preview .8s .9s ease-in-out }
+    .playing .knob { animation: switch-view 2.1s ease-in-out }
+    .playing .bars rect { transform-origin: bottom; transform-box: fill-box; animation: chart-grow .85s .45s ease-in-out }
+    .playing .bars rect:nth-child(2) { animation-delay: .56s }
+    .playing .bars rect:nth-child(3) { animation-delay: .67s }
+    .playing .bars rect:nth-child(4) { animation-delay: .78s }
+    .playing .tick { stroke-dasharray: 35; animation: verify .6s 1.42s backwards }
+    .playing .highlight { transform-origin: left; transform-box: fill-box; animation: select-line .75s ease-out }
+    .playing .gear { animation: process-text 2.8s ease-in-out }
+    .playing .reply circle { animation: type-reply .7s 1.1s ease-in-out 2 }
+    .playing .reply circle:nth-child(2) { animation-delay: 1.22s }
+    .playing .reply circle:nth-child(3) { animation-delay: 1.34s }
+    @keyframes click-site {
+        18%, 85% { transform: translate(9px, 8px) }
+        40%, 55% { transform: translate(-5px, -1px) }
+    }
+    @keyframes press-site { 50% { transform: scale(.85) } }
+    @keyframes phone-preview { 50% { transform: translate(4px,-10px) } }
+    @keyframes switch-view { 24%,78% { transform: translateX(13px) } }
+    @keyframes chart-grow { 32% { transform: scaleY(.18) } 85% { transform: scaleY(1.08) } }
+    @keyframes verify { from { stroke-dashoffset: 35 } to { stroke-dashoffset: 0 } }
+    @keyframes select-line { from { transform: scaleX(0) } }
+    @keyframes process-text { to { transform: rotate(135deg) } }
+    @keyframes type-reply { 40% { transform: translateY(-7px) } }
+}
+@media (max-width: 900px) {
+    .services { grid-template-columns: 1fr; --gutter: 16px }
+    .service { display: grid; grid-template-columns: 35% 1fr; column-gap: 6% }
+    .service + .service::before { inset: -1px var(--gutter) auto; width: auto; height: 1px }
+    .service-art { grid-row: 1 / 4; margin: 0 }
+    .service .text-link { justify-self: start }
+}
+@media (max-width: 710px) {
+    .services-head { grid-template-columns: 1fr; gap: 16px }
+    .service { display: flex }
+    .service-art { width: min(86%, 275px); margin-bottom: 20px }
+    .service h3 { font-size: 24px }
+    .service p { margin: 10px 0 8px }
+}
+
+/* Price and scope */
+.offer {
+    margin-top: clamp(52px,5vw,82px);
+    border-top: 1px solid var(--line);
+    padding-top: clamp(44px,5vw,78px);
+}
+.offer h3 { font-weight: 660; font-size: clamp(32px,3vw,44px); text-wrap: balance }
+.offer p { max-width: 42ch; margin-top: 14px; color: var(--body); font-size: clamp(16px,1.16vw,18px); line-height: 1.6; text-wrap: pretty }
+.offer .amount { margin-top: 18px; color: var(--ink); font-size: clamp(20px,1.7vw,26px); font-weight: 560; letter-spacing: -.03em }
+.offer .amount strong { color: var(--accent); font-size: 2em; font-weight: 700; letter-spacing: -.055em; white-space: nowrap }
+.offer .small { max-width: 60ch; font-size: 15px }
+.included { list-style: none; padding: 0; margin: 0; border-bottom: 1px solid var(--line) }
+.included li { display: grid; grid-template-columns: minmax(0,38%) 1fr; gap: 4px 24px; padding: 15px 0; border-top: 1px solid var(--line); font-size: clamp(16px,1.16vw,18px); line-height: 1.5 }
+.included li:first-child { border-top: 0; padding-top: 4px }
+.included strong { font-weight: 620; letter-spacing: -.025em }
+.included span { color: var(--body) }
+@media (max-width: 440px) { .included li { grid-template-columns: 1fr } }
+
+/* Working together */
+.process {
+    margin-top: clamp(52px,5vw,82px);
+    border-top: 1px solid var(--line);
+    padding-top: clamp(44px,5vw,78px);
+}
+.process h3 { font-weight: 660; font-size: clamp(32px,3vw,44px); text-wrap: balance }
+.process .text-link { margin-top: 16px }
+.process details:first-child summary { padding-top: 0 }
+.process summary { font-size: clamp(18px,1.48vw,23px); letter-spacing: -.03em }
+.process summary:hover { color: var(--accent) }
+.process ol,.process p { padding: 0; margin: 0 0 24px; color: var(--body); font-size: clamp(16px,1.16vw,18px); line-height: 1.6 }
+.process ol { list-style: none; counter-reset: step; display: grid; gap: 14px }
+.process li { counter-increment: step; display: grid; grid-template-columns: 28px 1fr; gap: 14px }
+.process li::before {
+    content: counter(step);
+    font-weight: 600;
+    color: var(--accent);
+    font-size: 15px;
+    display: grid;
+    place-items: center;
+    height: 28px;
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    border-radius: 50%;
+}
+details { border-bottom: 1px solid var(--line) }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 0; list-style: none; font-size: clamp(20px,1.65vw,26px); font-weight: 620; line-height: 1.2; letter-spacing: -.04em; cursor: pointer }
+summary::-webkit-details-marker { display: none }
+summary::after { content: "+"; color: var(--accent); font-weight: 420; font-size: 1.2em; line-height: 1 }
+details[open] summary::after { content: "−" }
+/* Contact */
+#contact { padding-block: clamp(68px,7vw,108px) clamp(74px,8vw,130px) }
+.contact-person { display: flex; align-items: center; gap: 16px }
+.contact-person .photo {
+    position: relative;
+    inset: auto;
+    width: clamp(68px,5.6vw,86px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+}
+.contact-person .photo img { width: 96%; left: -3%; top: -30% }
+.contact-person strong { font-size: 19px; font-weight: 640; letter-spacing: -.035em }
+.place { color: var(--body); font-weight: 450; font-size: 15px; min-height: 26px }
+#contact-title { font-size: clamp(44px,5.1vw,76px); letter-spacing: -.065em; margin-top: 30px }
+.contact-intro p { max-width: 37ch; text-wrap: pretty }
+.contact-email { position: relative; display: flex; align-items: center; gap: 5px; margin-top: 18px }
+.address.phone { display: inline-flex; align-items: center; min-height: 44px; margin-top: 14px }
+.address.phone + .contact-email { margin-top: 0 }
+.address { font-size: clamp(21px,1.8vw,28px); letter-spacing: -.04em }
+#copyEmail { width: 44px; height: 44px; display: grid; place-items: center; color: var(--body) }
+#copyEmail:hover,#copyEmail.copied { color: var(--accent) }
+#copyEmail svg { width: 20px; stroke-width: 1.7 }
+#copyEmail.copied svg:first-child,#copyEmail:not(.copied) svg:last-child { display: none }
+#copyStatus { position: absolute; top: 100%; left: 0; color: var(--body); font-size: 14px }
+#contactForm { display: grid; align-content: start; gap: 20px }
+#contactForm label { position: relative; display: block; min-width: 0 }
+#contactForm input,#contactForm textarea {
+    display: block;
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb,var(--ink) 48%, transparent);
+    border-radius: 0;
+    padding: 27px 0 13px;
+    color: var(--ink);
+    font-size: clamp(17px,1.32vw,20px);
+    line-height: 1.5;
+    resize: vertical;
+}
+#contactForm label span {
+    position: absolute;
+    left: 0;
+    top: 27px;
+    font-size: clamp(17px,1.32vw,20px);
+    font-weight: 500;
+    pointer-events: none;
+    transform-origin: left top;
+    transition: transform .18s, color .18s;
+}
+#contactForm label :is(:focus,:not(:placeholder-shown)) + span {
+    transform: translateY(-27px) scale(.8);
+    color: var(--body);
+}
+#contactForm :is(input,textarea):focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 1px var(--accent);
+}
+#contactForm label :focus + span { color: var(--accent) }
+.contact-send { display: flex; align-items: center; gap: 24px; margin-top: 12px }
+.contact-send button { flex-shrink: 0 }
+.contact-send a { white-space: nowrap }
+#contactForm p,footer { font-size: 14px; margin: 0; color: var(--body) }
+#contactFormStatus:empty { display: none }
+.page-end { position: relative; isolation: isolate; overflow-x: clip }
+.contact-alps {
+    --sky: var(--paper);
+    --ice: var(--paper);
+    position: absolute;
     z-index: -1;
-    background: radial-gradient(120% 90% at 50% 0%, rgba(var(--glow, var(--accent)), 0.24), transparent 70%);
-    opacity: 0;
-    transition: opacity var(--duration-base) var(--ease-out);
+    inset: auto 0 0;
+    width: 100%;
+    height: clamp(144px,13vw,208px);
+    color: var(--accent);
+    fill: currentColor;
+    stroke: none;
+    opacity: .18;
     pointer-events: none;
 }
+.page-end footer { border: 0 }
+footer { border-top: 1px solid var(--line); display: flex; align-items: center; gap: 24px; padding-block: 26px }
+footer span { margin-right: auto }
+.up { transform: rotate(-90deg) }
 
-.stack-name {
-    line-height: 1.2;
-    overflow-wrap: break-word;
+@media (max-width: 1200px) {
+    #about > img { aspect-ratio: 4 / 5 }
 }
-
-/* Farbige Originale kommen als Bild (--ti-img, dazu --ti-img-l fuer den
-   hellen Modus, wo eine Marke dunkle Teile hat). Einfarbige Marken bleiben
-   Masken in --ti-c / --ti-cl, sonst verschwaenden schwarze Marken im Dark
-   mode. Ohne --ti-i ist die Maske none und das Bild steht unveraendert. */
-.stack-logo {
-    --logo: 24px;
-    display: block;
-    flex-shrink: 0;
-    width: var(--logo);
-    height: var(--logo);
-    background-color: var(--ti-c, transparent);
-    background-image: var(--ti-img, none);
-    background-position: center;
-    background-size: contain;
-    background-repeat: no-repeat;
-    -webkit-mask: var(--ti-i, none) center / contain no-repeat;
-    mask: var(--ti-i, none) center / contain no-repeat;
-    transition: transform var(--duration-base) var(--ease-out);
+@media (max-width: 1100px) {
+    :root { --page-width: 89% }
+    .portrait { width: 96%; justify-self: end }
+    .bio { max-width: min(25em,92%); margin: 20px 0 24px }
+    .hero-links { gap: 10px }
+    .pill.primary { font-size: 15px; height: 50px; padding-inline: 21px; gap: 12px }
+    #about,.split { grid-template-columns: 39% 55% }
+    .contact-send { flex-direction: column; align-items: flex-start; gap: 14px }
 }
+@media (max-width: 960px) {
+    :root { --bar: 74px }
+    .bar { grid-template-columns: auto 1fr }
+    #menuToggle { display: grid; gap: 6px; margin-right: -8px; margin-left: 8px }
+    #menuToggle span { background: currentColor; height: 2px; width: 23px }
+    #menuToggle.active span:first-child { transform: translateY(4px) rotate(45deg) }
+    #menuToggle.active span:last-child { transform: translateY(-4px) rotate(-45deg) }
+    nav { position: absolute; top: 100%; left: 0; width: 100%; padding: 16px 5.5% 28px; display: none; background: var(--paper); box-shadow: 0 18px 18px #1314160d }
+    nav.open { display: grid; gap: 10px; justify-items: start }
+    nav a { font-size: 18px }
+    .actions .pill { font-size: 14px; height: 42px; margin-left: 8px; padding: 0 16px; gap: 6px }
+    .actions .pill svg { width: 18px }
+    #work { column-gap: 18px }
+    .project-name { font-size: 18px; margin: 13px 3px 5px }
+    .category { margin: 0 3px 5px; font-size: clamp(12px,1.58vw,14px) }
 
-html[data-color-scheme="light"] .stack-logo {
-    background-color: var(--ti-cl, var(--ti-c, transparent));
-    background-image: var(--ti-img-l, var(--ti-img, none));
+    .story p { text-wrap: pretty }
+    #contactForm { gap: 14px }
 }
-
-.stack-item .stack-logo {
-    --logo: 52px;
+@media (min-width: 711px) and (max-width: 960px) {
+    #about { grid-template-rows: min-content min-content 1fr }
+    #about > img { grid-row: 1 / 4; height: 100%; max-height: 51vw; contain: size; aspect-ratio: auto }
+    .story { display: contents }
+    .story > p:last-of-type { grid-column: 1 / -1 }
 }
-
-.stack-more {
-    margin-top: 56px;
+@media (max-width: 800px) {
+    #filters:not([hidden]) + #work { grid-template-columns: repeat(2,minmax(0,1fr)) }
 }
-
-.stack-more-title {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    margin-bottom: 22px;
+@media (max-width: 710px) {
+    :root { --bar: 68px }
+    :root { --page-width: 88% }
+    .actions { gap: 0 }
+    .actions button { width: 38px }
+    .actions .pill { height: 40px }
+    #hero { grid-template-columns: 1fr; padding-block: 40px 42px; gap: 36px }
+    .intro { justify-self: center; width: min(100%, 460px) }
+    .hello { margin-bottom: 12px }
+    h1 { font-size: min(17.6vw,92px); line-height: .94 }
+    .bio { font-size: 17px; max-width: 100%; margin: 20px 0 22px }
+    .portrait { grid-area: 2 / 1; width: min(92%,350px); justify-self: center }
+    .client-work { margin: 0; width: min(100%,460px); justify-self: center }
+    .client-logos { width: 100%; gap: 5%; margin-top: 0 }
+    .hero-links { flex-wrap: wrap }
+    .call { margin-left: -6px }
+    .hero-links .pill { margin-right: 4px }
+    .claim { font-size: 22px; margin-top: 20px }
+    .hero-links .social { width: 42px }
+    #projects { --peak-height: clamp(205px, 45vw, 265px) }
+    .section-head { display: block; margin-bottom: 24px }
+    .section-head h2 { margin-bottom: 6px }
+    .landscape { --sky-fade: transparent, #0000001a 80px, black 300px }
+    #work,#filters:not([hidden]) + #work { grid-template-columns: minmax(0,1fr); gap: 28px }
+    .text-link { font-size: 15px }
+    #filters { gap: 4px }
+    #filters button { font-size: 13px; padding-inline: 10px }
+    .project-name { font-size: 21px; margin-inline: 7px }
+    .category { margin: 0 7px 8px; font-size: 14px }
+    .split { grid-template-columns: 1fr; gap: 22px }
+    #contact { padding-block: 36px 64px }
+    #contact-title { font-size: clamp(42px,11.8vw,60px); margin-top: 22px }
+    .contact-email { margin-top: 10px }
+    #contactForm { gap: 10px }
+    .contact-send { margin-top: 10px; gap: 10px }
+    .contact-alps { height: 142px; width: max(105%, 640px); left: auto; right: -5% }
+    #about { display: block }
+    #about > img { margin: 22px 0; aspect-ratio: 5 / 4 }
+    .story p,.split p { margin-top: 16px }
+    footer { display: grid; grid-template-columns: auto 1fr auto; gap: 14px }
+    footer span { grid-column: 1/3 }
+    footer .top { grid-row: 1/3; grid-column: 3 }
 }
-
-.stack-more-title::before,
-.stack-more-title::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: var(--color-border);
+@media (max-width: 369px) {
+    .actions .pill { padding-inline: 12px }
+    .actions .pill svg { display: none }
+    .hero-links { gap: 4px }
+    .call { font-size: 15px }
+    .hero-links .pill { padding-inline: 16px; gap: 8px }
+    #filters button { font-size: 12px; padding-inline: 7px }
+    h2 { font-size: 30px }
 }
-
-.stack-more-items {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-}
-
-.stack-chip {
-    gap: 8px;
-    padding: 6px 13px 6px 8px;
-    color: var(--color-text-secondary);
-    font-size: 13px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 999px;
-}
-
-.stack-chip .stack-logo {
-    --logo: 18px;
-}
-
-@media (hover: hover) {
-    .stack-item:hover {
-        transform: translateY(-4px);
-        border-color: rgba(var(--glow, var(--accent)), 0.45);
-        box-shadow: 0 16px 34px rgba(0, 0, 0, 0.32);
-    }
-
-    .stack-item:hover::before {
-        opacity: 1;
-    }
-
-    .stack-item:hover .stack-logo,
-    .stack-chip:hover .stack-logo {
-        transform: scale(1.08);
-    }
-
-    .stack-chip:hover {
-        color: var(--color-text);
-        border-color: rgba(var(--accent), 0.35);
-    }
-}
-
-@media (max-width: 1023px) {
-    .stack-core {
-        gap: 26px;
-    }
-
-    .stack-row {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 12px;
-    }
-}
-
-@media (max-width: 600px) {
-    .stack-row-items {
-        grid-auto-flow: row;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-    }
-
-    .stack-row--eng .stack-row-items {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .stack-item {
-        min-height: 108px;
-        gap: 10px;
-        padding: 16px 6px 12px;
-        font-size: 13px;
-        border-radius: 16px;
-    }
-
-    .stack-item .stack-logo {
-        --logo: 42px;
-    }
-
-    .stack-row--eng .stack-item .stack-logo {
-        --logo: 36px;
-    }
-
-    .stack-more {
-        margin-top: 40px;
-    }
-
-    .stack-chip {
-        font-size: 12.5px;
-    }
-}
-
-/* Heller Modus: Kacheln nach dem Soft-Studio-System (weiss, Haarlinie,
-   zweilagiger Schatten), die Pills auf der gesenkten Flaeche. */
-html[data-color-scheme="light"] .stack-item {
-    background: var(--color-bg-elevated);
-    border-color: var(--color-border);
-    box-shadow: var(--shadow-card);
-}
-
-html[data-color-scheme="light"] .stack-chip {
-    background: var(--color-surface);
-    border-color: var(--color-border);
-}
-
-@media (hover: hover) {
-    html[data-color-scheme="light"] .stack-item:hover {
-        border-color: rgba(var(--glow, var(--accent)), 0.45);
-        box-shadow: var(--shadow-lift);
-    }
-
-    html[data-color-scheme="light"] .stack-chip:hover {
-        background: var(--color-bg-elevated);
-        border-color: rgba(var(--accent), 0.38);
-        box-shadow: var(--shadow-card);
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .stack-item,
-    .stack-chip,
-    .stack-logo,
-    .stack-item::before {
-        transition: none;
-    }
-
-    #skills .stack-item:hover,
-    #skills .stack-item:hover .stack-logo,
-    #skills .stack-chip:hover .stack-logo {
-        transform: none;
-    }
+    :root { scroll-behavior: auto }
+    *,*::before,*::after { transition: none !important; animation: none !important }
 }
 
-/* ═══════════════════════════════════════════════
-   CONTACT SECTION
-   ═══════════════════════════════════════════════ */
-.contact-section {
-    padding: var(--space-4xl) 0;
-    background: var(--color-bg-elevated);
-}
-
-.contact-layout {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-3xl);
-    align-items: start;
-}
-
-.contact-info p {
-    color: var(--color-text-secondary);
-    line-height: 1.7;
-    margin-bottom: var(--space-xl);
-}
-
-.contact-links {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
-}
-
-.contact-link {
-    display: flex;
-    align-items: center;
-    gap: var(--space-md);
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-base);
-    text-decoration: none;
-    padding: var(--space-sm) 0;
-    transition: color var(--duration-base) var(--ease-out);
-}
-
-.contact-link:hover {
-    color: rgb(var(--accent));
-}
-
-.contact-link-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: rgba(var(--accent), 0.1);
-    color: rgb(var(--accent));
-    flex-shrink: 0;
-}
-
-.contact-map {
-    margin-top: 1.5rem;
-}
-
-.contact-map-link {
-    display: flex;
-    align-items: center;
-    gap: var(--space-md);
-    width: 100%;
-    min-height: 96px;
-    padding: var(--space-lg);
-    color: var(--color-text-primary);
-    text-decoration: none;
-    background: rgba(var(--accent), 0.08);
-    border: 1px solid rgba(var(--accent), 0.22);
-    border-radius: var(--radius-lg);
-    transition: border-color var(--duration-base) var(--ease-out),
-                background var(--duration-base) var(--ease-out),
-                transform var(--duration-base) var(--ease-out);
-}
-
-.contact-map-link:hover {
-    background: rgba(var(--accent), 0.13);
-    border-color: rgba(var(--accent), 0.38);
-    transform: translateY(-1px);
-}
-
-.contact-map-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    flex: 0 0 44px;
-    color: rgb(var(--accent));
-    background: rgba(var(--accent), 0.12);
-    border-radius: 50%;
-}
-
-.contact-map-copy {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    min-width: 0;
-}
-
-.contact-map-title {
-    font-weight: 700;
-    color: var(--color-text-primary);
-}
-
-.contact-map-action {
-    font-size: var(--font-size-sm);
-    color: rgb(var(--accent));
-}
-
-.contact-form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-lg);
-}
-
-.contact-form-status {
-    min-height: 1.4em;
-    margin: calc(var(--space-sm) * -1) 0 0;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
-    line-height: 1.4;
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xs);
-}
-
-.form-group label {
-    font-size: var(--font-size-sm);
-    font-weight: 500;
-    color: var(--color-text-secondary);
-}
-
-.form-group input,
-.form-group textarea {
-    padding: 0.875rem 1rem;
-    min-height: 44px;
-    border-radius: var(--radius-md);
-    background: var(--color-bg-card);
-    border: 1px solid var(--color-border);
-    color: var(--color-text);
-    font-family: var(--font-family);
-    font-size: var(--font-size-base);
-    transition: border-color var(--duration-base), box-shadow var(--duration-base);
-    outline: none;
-}
-
-.form-group input:focus,
-.form-group textarea:focus {
-    border-color: rgb(var(--accent));
-    box-shadow: 0 0 0 3px rgba(var(--accent), 0.1);
-}
-
-.form-group textarea {
-    resize: vertical;
-    min-height: 120px;
-}
-
-/* ═══════════════════════════════════════════════
-   FOOTER
-   ═══════════════════════════════════════════════ */
-.site-footer {
-    padding: var(--space-3xl) 0;
-    border-top: 1px solid var(--color-border);
-    text-align: center;
-}
-
-.site-footer p {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-quiet);
-}
-
-.site-footer a {
-    color: var(--color-text-secondary);
-    transition: color var(--duration-base);
-}
-
-.site-footer a:hover {
-    color: rgb(var(--accent));
-}
-
-.footer-content {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
-}
-
-.footer-social {
-    display: flex;
-    gap: 0.75rem;
-}
-
-.footer-social-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    color: var(--color-text-quiet);
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    transition: background-color var(--duration-base) var(--ease-out),
-                color var(--duration-base) var(--ease-out),
-                border-color var(--duration-base) var(--ease-out),
-                box-shadow var(--duration-base) var(--ease-out),
-                text-shadow var(--duration-base) var(--ease-out),
-                opacity var(--duration-base) var(--ease-out),
-                transform var(--duration-base) var(--ease-out);
-}
-
-.footer-social-link:hover {
-    color: rgb(var(--accent));
-    background: rgba(var(--accent), 0.1);
-    border-color: rgba(var(--accent), 0.3);
-    transform: translateY(-2px);
-}
-
-.footer-links {
-    display: flex;
-    justify-content: center;
-    gap: var(--space-lg);
-    margin-top: 0;
-}
-
-/* ═══════════════════════════════════════════════
-   SCROLL REVEAL
-   Blocks only start hidden when script runs (the head script sets html.js),
-   so without JavaScript nothing stays invisible. initScrollReveal() in
-   main.js adds .is-revealed once a block's top passes 85 % of the viewport;
-   blocks arriving together get a staggered --reveal-delay.
-   ═══════════════════════════════════════════════ */
-.js .scroll-reveal {
-    opacity: 0;
-    transform: translate3d(0, 30px, 0);
-    /* power2.out, the curve the former GSAP reveal used. */
-    transition:
-        opacity 0.7s cubic-bezier(0.215, 0.61, 0.355, 1) var(--reveal-delay, 0s),
-        transform 0.7s cubic-bezier(0.215, 0.61, 0.355, 1) var(--reveal-delay, 0s);
-}
-
-.js .scroll-reveal.is-revealed {
-    opacity: 1;
-    transform: none;
-}
-
-/* ═══════════════════════════════════════════════
-   LEGAL PAGES
-   ═══════════════════════════════════════════════ */
+/* Legal pages */
 .legal-page {
-    padding-top: calc(var(--nav-height) + var(--space-3xl));
-    padding-bottom: var(--space-5xl);
-    min-height: 80vh;
-}
-
-.legal-page h1 {
-    font-size: var(--font-size-4xl);
-    font-weight: 800;
-    margin-bottom: var(--space-3xl);
-    /* Zwei Stops, im Dark mode unveraendert die Originalfarben. Hell laeuft
-       der Verlauf stattdessen von der Akzenttinte in die Texttinte; die
-       Dark-Stops fielen auf Weiss unter 2:1. */
-    background: linear-gradient(135deg, rgb(var(--theme-primary)), rgb(var(--theme-accent)));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-.legal-page h2 {
-    font-size: var(--font-size-xl);
-    font-weight: 700;
-    color: var(--color-text);
-    margin-top: var(--space-2xl);
-    margin-bottom: var(--space-md);
-}
-
-.legal-page h3 {
-    font-size: var(--font-size-lg);
-    font-weight: 600;
-    color: var(--color-text);
-    margin-top: var(--space-xl);
-    margin-bottom: var(--space-md);
-}
-
-.legal-page h4 {
-    font-size: var(--font-size-base);
-    font-weight: 600;
-    color: var(--color-text);
-    margin-top: var(--space-lg);
-    margin-bottom: var(--space-sm);
-}
-
-.legal-page p,
-.legal-page ul,
-.legal-page li {
-    font-size: var(--font-size-base);
-    line-height: 1.7;
-    color: var(--color-text-secondary);
-    margin-bottom: var(--space-md);
-}
-
-.legal-page ul {
-    padding-left: var(--space-xl);
-}
-
-.legal-page a {
-    color: rgb(var(--accent));
-    text-decoration: underline;
-}
-
-/* Nur das Bild tauschen: die Kurzform background setzte background-clip
-   auf border-box zurueck, dann war der Titel hell ein Balken ohne Text. */
-html[data-color-scheme="light"] .legal-page h1 {
-    background-image: linear-gradient(135deg, rgb(var(--accent)), rgb(var(--accent)));
-    background-image: linear-gradient(135deg,
-        rgb(var(--accent)),
-        color-mix(in srgb, rgb(var(--accent)) 62%, #0b1220));
-}
-
-.legal-page a:hover {
-    color: rgb(var(--theme-accent));
-}
-
-html[data-color-scheme="light"] .legal-page a:hover {
-    color: rgb(var(--accent));
-}
-
-/* ═══════════════════════════════════════════════
-   RESPONSIVE: LAPTOP / TABLET LANDSCAPE (1024px)
-   ═══════════════════════════════════════════════ */
-@media (max-width: 1024px) {
-    .hero-content {
-        column-gap: var(--space-2xl);
-        grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
-    }
-
-    .hero-text {
-        max-width: 460px;
-    }
-}
-
-/* ═══════════════════════════════════════════════
-   RESPONSIVE: TABLET HOCHKANT (769 bis 1024px)
-   ═══════════════════════════════════════════════ */
-/* Hochkant waechst das Portraet mit der Hoehe fast auf die ganze Breite
-   (787px bei 820x1180), und daneben lag die Textspalte auf dem Gesicht:
-   Eyebrow 2.7:1, "Effizienz." 2.4:1 hell. Deshalb stapelt der Hero hier wie
-   auf dem Handy, Gesicht oben und Texte darunter. Das Foto behaelt Groesse
-   und rechte Kante und wird nur angehoben; der Schleier haengt wie auf dem
-   Handy an den Texten, in beiden Schemata. */
-@media (min-width: 769px) and (max-width: 1024px) and (orientation: portrait) {
-    .hero-section {
-        justify-content: flex-end;
-    }
-
-    .hero-content {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .hero-text {
-        max-width: 560px;
-    }
-
-    .hero-section::before,
-    html[data-color-scheme="light"] .hero-section::before {
-        background: none;
-    }
-
-    .hero-content::before {
-        content: '';
-        position: absolute;
-        top: -130px;
-        right: 0;
-        bottom: calc(-1 * var(--space-2xl));
-        left: 0;
-        z-index: -1;
-        pointer-events: none;
-        background: linear-gradient(
-            180deg,
-            rgba(8, 10, 18, 0) 0,
-            rgba(8, 10, 18, 0.5) 90px,
-            rgba(8, 10, 18, 0.72) 130px,
-            rgba(8, 10, 18, 0.86) 170px,
-            rgba(8, 10, 18, 0.94) 240px,
-            #080a12 290px
-        );
-    }
-
-    /* Laenger als auf dem Handy: das Tablet hat den Platz, und ein kurzer
-       Uebergang liest sich als Schnitt quer durchs Hemd. */
-    html[data-color-scheme="light"] .hero-content::before {
-        top: -150px;
-        background: linear-gradient(
-            180deg,
-            rgba(237, 240, 247, 0) 0,
-            rgba(237, 240, 247, 0.55) 70px,
-            rgba(237, 240, 247, 0.92) 125px,
-            var(--color-bg) 150px
-        );
-    }
-
-    /* Nur angehoben, nicht vergroessert: die Haare beginnen knapp unter der
-       Navbar, das Kinn bleibt ueber den Texten. */
-    .hero-bg-slide {
-        top: calc(var(--nav-height) - 22%);
-        transform: none;
-    }
-}
-
-/* ═══════════════════════════════════════════════
-   RESPONSIVE: NAVBAR 769 BIS 1023px
-   ═══════════════════════════════════════════════ */
-/* Logo, fuenf Links und zwei Kreise passen erst ab etwa 880px in eine
-   Zeile; bei 820 brachen "Über mich" und "Tech Stack" um, und das Logo lief
-   in "Portfolio". Darunter klappt die Navbar wie auf dem Handy ins Menue
-   (die Handy-Regeln stehen im 768px-Block). Das gilt fuer jede Navbar mit
-   Menueknopf; seit die Rechtsseiten einen haben (Inline-Skript statt
-   main.js), klappen auch sie hier, obwohl ihre vier Links passen wuerden. */
-@media (min-width: 769px) and (max-width: 1023px) {
-    .nav-container:has(.menu-toggle) .nav-links {
-        display: none;
-    }
-
-    .nav-container:has(.menu-toggle) .nav-links.open {
-        display: flex;
-        position: absolute;
-        top: calc(100% + var(--space-sm));
-        right: 0;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: var(--space-md);
-        min-width: 240px;
-        padding: var(--space-lg);
-        background: rgba(10, 10, 15, 0.96);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-lg);
-        box-shadow: var(--shadow-lg);
-    }
-
-    html[data-color-scheme="light"] .nav-container:has(.menu-toggle) .nav-links.open {
-        background: rgba(245, 245, 250, 0.98);
-    }
-
-    .nav-links.open a {
-        width: 100%;
-    }
-
-    .menu-toggle {
-        display: flex;
-    }
-
-    /* Das Panel ist eine feste Flaeche, die weisse Schrift fuer den Hero
-       gilt darin nicht. */
-    body.has-hero #navbar:not(.scrolled) .nav-links.open a {
-        color: var(--color-text-secondary);
-        text-shadow: none;
-    }
-
-    /* Hell steht die Navbar ab 769px als Tinte auf dem hellen Schleier. */
-    html[data-color-scheme="light"] body.has-hero #navbar:not(.scrolled) .menu-toggle .bar {
-        background: var(--color-text);
-    }
-}
-
-/* ═══════════════════════════════════════════════
-   RESPONSIVE: TABLET (768px)
-   ═══════════════════════════════════════════════ */
-@media (max-width: 768px) {
-    :root {
-        --font-size-3xl: 1.75rem;
-        --font-size-4xl: 2rem;
-        --font-size-5xl: 2.5rem;
-        --space-5xl: 5rem;
-    }
-
-    #navbar.scrolled {
-        background: rgba(10, 10, 15, 0.9);
-        backdrop-filter: blur(8px) saturate(115%);
-        -webkit-backdrop-filter: blur(8px) saturate(115%);
-    }
-
-    html[data-color-scheme="light"] #navbar.scrolled {
-        background: rgba(245, 245, 250, 0.92);
-    }
-
-    .nav-links {
-        display: none;
-    }
-
-    /* Color picker stays on mobile: just trim it down so it fits next to
-       the theme toggle + menu button. The popover already renders relative
-       to the trigger so it works in tight nav layouts. */
-    .nav-links.open {
-        display: flex;
-        position: absolute;
-        top: calc(100% + var(--space-sm));
-        right: 0;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: var(--space-md);
-        min-width: 240px;
-        padding: var(--space-lg);
-        background: rgba(10, 10, 15, 0.96);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-lg);
-        box-shadow: var(--shadow-lg);
-    }
-
-    html[data-color-scheme="light"] .nav-links.open {
-        background: rgba(245, 245, 250, 0.98);
-    }
-
-    .nav-links.open a {
-        width: 100%;
-    }
-
-    .menu-toggle {
-        display: flex;
-    }
-
-    .slide-content {
-        grid-template-columns: 1fr;
-        gap: var(--space-2xl);
-        text-align: center;
-    }
-
-    .slide-text {
-        align-items: center;
-    }
-
-    .slide-description {
-        max-width: 100%;
-    }
-
-    /* Single-column hero on tablets and phones: the veil turns vertical so
-       the copy keeps its contrast wherever the photo is bright. */
-    .hero-content {
-        grid-template-columns: minmax(0, 1fr);
-        max-width: none;
-        padding-inline: clamp(1.25rem, 6vw, 2rem);
-    }
-
-    .hero-text {
-        grid-column: auto;
-        max-width: 100%;
-        margin-left: 0;
-    }
-
-    .hero-section {
-        justify-content: flex-end;
-    }
-
-    /* Dunkel haengt der Schleier wie hell an den Texten statt an der Hoehe
-       der Sektion: mit festen Prozenten lag die Eyebrow auf kurzen Handys
-       auf dem Mund (1.75:1 bei 375x667). Auf der Sektion bleibt nur die
-       leichte Toenung oben, damit der Grund unter der Navbar derselbe
-       bleibt. Der Schleier laeuft 130px ueber der ersten Zeile an und ist
-       ab der Beschreibung deckend. */
-    .hero-section::before {
-        background: linear-gradient(
-            180deg,
-            rgba(8, 10, 18, 0.10) 0%,
-            rgba(8, 10, 18, 0.24) 30%
-        );
-    }
-
-    .hero-content::before {
-        content: '';
-        position: absolute;
-        top: -130px;
-        right: 0;
-        bottom: calc(-1 * var(--space-2xl));
-        left: 0;
-        z-index: -1;
-        pointer-events: none;
-        background: linear-gradient(
-            180deg,
-            rgba(8, 10, 18, 0) 0,
-            rgba(8, 10, 18, 0.5) 90px,
-            rgba(8, 10, 18, 0.72) 130px,
-            rgba(8, 10, 18, 0.86) 170px,
-            rgba(8, 10, 18, 0.94) 240px,
-            #080a12 290px
-        );
-    }
-
-    /* Hell haengt der Schleier an den Texten statt an der Hoehe der
-       Sektion. Ueber dem Gesicht liest ein heller Schleier als Milchglas,
-       und wo die Texte beginnen, haengt von Bildschirmhoehe und Sprache ab:
-       mit festen Prozenten stand die Eyebrow bei 390x844 auf halb
-       aufgehelltem Holz (2.1:1). So laeuft er 100px ueber der ersten Zeile
-       an, deckt ab der Eyebrow und reicht bis zur Unterkante des Hero. */
-    html[data-color-scheme="light"] .hero-section::before {
-        background: none;
-    }
-
-    html[data-color-scheme="light"] .hero-content::before {
-        content: '';
-        position: absolute;
-        top: -100px;
-        right: 0;
-        bottom: calc(-1 * var(--space-2xl));
-        left: 0;
-        z-index: -1;
-        pointer-events: none;
-        background: linear-gradient(
-            180deg,
-            rgba(237, 240, 247, 0) 0,
-            rgba(237, 240, 247, 0.95) 84px,
-            var(--color-bg) 100px
-        );
-    }
-
-    /* The portrait spans the width and is pushed up so the face sits in the
-       top half, above the copy; the vertical veil replaces the edge mask. */
-    .hero-bg-slide {
-        top: -24%;
-        right: auto;
-        left: 0;
-        width: 100%;
-        height: 110%;
-        transform: none;
-        -webkit-mask-image: none;
-        mask-image: none;
-    }
-
-    .hero-bg-image {
-        width: 100%;
-        object-fit: cover;
-        object-position: 50% 0%;
-    }
-
-    /* Compact client block so the copy stays below the face: the same cap
-       height for all three, 12.5% smaller than on desktop. */
-    .hero-clients {
-        --client-cap: 10.5px;
-        gap: 0.5rem;
-        margin-top: var(--space-lg);
-    }
-
-    .hero-clients-label {
-        font-size: 0.62rem;
-        letter-spacing: 0.2em;
-    }
-
-    .hero-clients-list {
-        gap: 1.1rem;
-    }
-
-    /* The mobile panel is a solid surface again, so the over-photo override
-       from the hero rules must not apply inside it. */
-    body.has-hero #navbar:not(.scrolled) .nav-links.open a {
-        color: var(--color-text-secondary);
-        text-shadow: none;
-    }
-
-    /* Auf dem Handy liegt oben auch hell das dunkle Holzfoto in voller
-       Breite; die weissen Navbar-Regeln gelten dort in beiden Schemata.
-       Was dort in der Akzentfarbe auf dem Holz steht, "Haak" und die
-       Fokusringe von Logo und Knoepfen, nimmt die helle Stufe
-       --accent-bright: die Themenfarbe selbst lag auf dem Holz hell bei
-       1.0 bis 2.8:1 und dunkel bei 2.5 bis 3.8:1, dunkle Themes wie
-       danielbrecheis in beiden um 1.2:1. Das Menue-Panel (.nav-links) ist
-       eine eigene Flaeche und behaelt den Akzent seines Schemas. */
-    body.has-hero #navbar:not(.scrolled) .nav-logo,
-    body.has-hero #navbar:not(.scrolled) .nav-actions {
-        --accent: var(--accent-bright);
-    }
-
-    /* Hell ist der Schleier hinter der Navbar-Zeile so dicht wie dunkel
-       und haelt bis unter die Schrift. Wo der Text des Hero bis an die
-       Navbar reicht (niedrige Handys, jedes Handy quer), liegt dort der
-       helle Textschleier statt des Fotos; unter dem alten Verlauf wurde
-       daraus ein Mittelgrau, auf dem auch "Maximilian" und "EN" unter
-       4.5:1 fielen. Der Auslauf unterhalb der Navbar bleibt unveraendert. */
-    html[data-color-scheme="light"] body.has-hero #navbar::before {
-        background: linear-gradient(
-            to bottom,
-            rgba(8, 10, 18, 0.78) 0%,
-            rgba(8, 10, 18, 0.60) 30%,
-            rgba(8, 10, 18, 0.20) 55%,
-            rgba(8, 10, 18, 0.06) 78%,
-            rgba(8, 10, 18, 0) 100%
-        );
-    }
-
-    /* In genau diesen Faellen beginnt die Eyebrow direkt unter der Navbar,
-       im Auslauf des Schleiers, und nimmt deshalb die kraeftigere Tinte. */
-    html[data-color-scheme="light"] .hero-eyebrow {
-        color: var(--color-text-secondary);
-    }
-
-    .slide-cta {
-        justify-content: center;
-    }
-
-    .slide-tags {
-        justify-content: center;
-    }
-
-    .contact-layout {
-        grid-template-columns: 1fr;
-    }
-
-    .showcase-container {
-        perspective: none;
-        transform-style: flat;
-    }
-
-}
-
-/* Drei Kundenlogos passen auf dem Handy nicht in eine Zeile: bei 10.5px
-   Kapitaelchenhoehe brauchen sie 488.4px (100.2 + 177.3 + 175.8 plus zwei
-   Luecken von 17.6px), bis 552px Viewport bricht das Imkerei-Logo um. Die
-   zweite Zeile kostet 42px (17.6 Luecke + 24.2 Logo), und weil die Hero-Texte
-   unten anliegen, rueckten sie damit auf kurzen Handys ins Gesicht (Eyebrow
-   10px statt 49px unter der Navbar bei 360x640). Enger gesetzte Abstaende
-   holen das zurueck (12 + 16 + 9.6, dazu die um 2px flachere erste Zeile),
-   gemessen von 360 bis 552px auf hoechstens 3px wie mit zwei Logos. Kommt ein
-   Logo hinzu oder aendert sich --client-cap, die Schwelle neu messen. */
-@media (max-width: 552px) {
-    .hero-section {
-        padding-bottom: calc(var(--space-2xl) - 0.75rem);
-    }
-
-    .hero-clients {
-        margin-top: var(--space-sm);
-    }
-
-    .hero-clients-list {
-        row-gap: 0.5rem;
-    }
-}
-
-/* ═══════════════════════════════════════════════
-   RESPONSIVE: MOBILE (480px)
-   ═══════════════════════════════════════════════ */
-@media (max-width: 480px) {
-    :root {
-        --font-size-3xl: 1.5rem;
-        --font-size-4xl: 1.75rem;
-        --space-xl: 1.25rem;
-        --space-5xl: 4rem;
-    }
-
-    .hero-section {
-        padding-top: var(--nav-height);
-    }
-
-    /* Keep the eyebrow on one line on narrow phones so the copy does not
-       climb up into the face. */
-    .hero-eyebrow {
-        font-size: 0.72rem;
-        letter-spacing: 0.12em;
-    }
-
-    /* Button and "Kontakt aufnehmen" link do not fit one row on 375px
-       phones, so they stack on purpose with a tight gap. */
-    .hero-cta {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.25rem;
-    }
-
-    /* Project screenshots stay visible on mobile: just narrower. */
-    .showcase-container {
-        max-width: min(360px, 90vw);
-    }
-
-    .footer-links a {
-        padding: var(--space-sm) var(--space-xs);
-    }
-
-    .footer-content {
-        flex-direction: column;
-        text-align: center;
-    }
-
-    .footer-links {
-        flex-direction: column;
-        gap: var(--space-sm);
-    }
-}
-
-/* ═══════════════════════════════════════════════
-   RESPONSIVE: SMALL PHONE (360px)
-   ═══════════════════════════════════════════════ */
-@media (max-width: 360px) {
-    :root {
-        --space-xl: 1rem;
-        --space-5xl: 3.5rem;
-    }
-
-    .slide-description {
-        font-size: var(--font-size-sm);
-    }
-
-    .btn {
-        padding: 0.625rem 1.125rem;
-        font-size: var(--font-size-sm);
-    }
-
-}
-
-/* ═══════════════════════════════════════════════
-   ACCESSIBILITY: REDUCED MOTION
-   ═══════════════════════════════════════════════ */
-@media (prefers-reduced-motion: reduce) {
-    html {
-        scroll-behavior: auto;
-    }
-
-    /* Scroll-revealed blocks are hidden by CSS and shown by GSAP. Without
-       motion there is nothing to reveal, so show them straight away and
-       never risk an invisible section. */
-    .js .scroll-reveal {
-        opacity: 1;
-        transform: none;
-        transition: none;
-    }
-
-    .btn-primary:hover,
-    .btn-outline:hover,
-    .project-pag-btn:hover,
-    .slider-arrow:hover {
-        transform: none;
-    }
-}
-
-/* ═══════════════════════════════════════════════
-   PERFORMANCE
-   - content-visibility lets the browser skip layout/paint for sections
-     that aren't on screen yet. Massive scroll-perf win on long pages.
-     The contain-intrinsic-size keeps the scrollbar honest.
-   ═══════════════════════════════════════════════ */
-.skills-section,
-.services-section,
-.contact-section,
-.site-footer {
-    content-visibility: auto;
-    contain-intrinsic-size: 1px 800px;
-}
-
-/* The services section carries the offer cards now, so its placeholder
-   height is closer to the real one. */
-.services-section {
-    contain-intrinsic-size: auto 1200px;
-}
-
-/* ═══════════════════════════════════════════════
-   POLISH PASS: responsive, a11y, touch, typography
-   - Additive overrides only. Targets weak spots found in the audit
-     without rewriting existing components.
-   ═══════════════════════════════════════════════ */
-
-/* Fluid section title across the whole site so headings stop being 32px
-   on a 360 px phone (where they collide with the 60ch limit). */
-.section-title {
-    font-size: clamp(1.5rem, 1rem + 2.4vw, 2.25rem);
-}
-
-/* Section header rhythm: less aggressive bottom margin on phones. */
-.section-header {
-    margin-bottom: clamp(var(--space-lg), 3vw, var(--space-2xl));
-}
-
-/* Section vertical padding becomes fluid so 128 px tops on phones
-   don't waste real estate. Keeps the existing rhythm on desktop. */
-.services-section,
-.about-section,
-.skills-section,
-.contact-section {
-    padding-top: clamp(var(--space-2xl), 6vw, var(--space-4xl));
-    padding-bottom: clamp(var(--space-2xl), 6vw, var(--space-4xl));
-}
-
-/* Tap targets ≥ 44px without changing visual size of the dot. */
-/* Generic icon button hit area: most theme/lang toggles already use this. */
-.btn-icon {
-    min-width: 44px;
-    min-height: 44px;
-}
-
-/* Form: prevent iOS zoom on focus + visible keyboard focus. */
-.form-group input,
-.form-group textarea {
-    font-size: 16px;
-}
-
-.form-group input:focus-visible,
-.form-group textarea:focus-visible {
-    outline: 2px solid rgb(var(--accent));
-    outline-offset: 2px;
-}
-
-/* Universal keyboard focus ring: currently only inputs have one. */
-:where(a, button, [role="button"]):focus-visible {
-    outline: 2px solid rgb(var(--accent));
-    outline-offset: 3px;
-    border-radius: var(--radius-sm);
-}
-
-/* Light mode: lift secondary text contrast. The existing #3f4658 already
-   passes AA against #f3f4f8, but section notes were rendering with the
-   undefined --text-secondary. Force a real, readable colour. */
-/* Smooth, accessible motion fallback for the hero veil. */
-@media (prefers-reduced-motion: reduce) {
-    .hero-section::before,
-    .hero-title,
-    .hero-description {
-        transition: none;
-    }
-}
-
-/* Production polish: compact project tabs and small-viewport stability. */
-.hero-slides-container,
-.slide-content,
-.showcase-container,
-.slide-cta,
-.slide-tags {
-    min-width: 0;
-}
-
-.slide-cta .btn,
-.slide-tags span {
-    max-width: 100%;
-    white-space: normal;
-}
-
-.slide-tags span {
+    width: min(88%, 78ch);
+    margin-inline: auto;
+    padding: clamp(36px,6vw,80px) 0;
+    line-height: 1.75;
     overflow-wrap: anywhere;
 }
-
-.showcase-container {
-    max-width: min(660px, 100%);
-}
-
-.showcase-frame,
-.showcase-image-wrap,
-.showcase-image-wrap img {
-    max-width: 100%;
-}
-
-@media (max-width: 768px) {
-    .hero-slides-container {
-        padding-inline: clamp(1rem, 4vw, 1.5rem);
-    }
-
-    .hero-slide {
-        padding-inline: clamp(0.5rem, 2vw, 1rem);
-    }
-
-    .slide-content {
-        gap: clamp(var(--space-xl), 5vw, var(--space-2xl));
-    }
-
-    .slide-description {
-        font-size: var(--font-size-base);
-        line-height: 1.62;
-    }
-
-    .project-pagination {
-        order: -1;
-        /* The negative inline margins let the strip bleed to the screen edge;
-           the basis has to add them back or the arrows still fit on this line
-           and never wrap onto their own row. */
-        flex: 1 0 calc(100% + 2 * var(--space-xl));
-        margin-inline: calc(var(--space-xl) * -1);
-        padding-inline-start: var(--space-xl);
-    }
-
-    /* Chrome drops a flex container's trailing padding from scrollWidth, which
-       would clip the last tab at maximum scroll. A real flex item does not get
-       dropped, so the end gutter is a spacer instead of padding. */
-    .project-pagination::after {
-        content: '';
-        flex: 0 0 var(--space-xl);
-        height: 1px;
-    }
-
-    .project-pag-btn {
-        flex: 0 0 auto;
-        min-width: max-content;
-        padding-inline: 0.9rem;
-    }
-}
-
-@media (max-width: 600px) {
-    .projects-section {
-        padding-block: clamp(3rem, 10vw, var(--space-4xl));
-    }
-
-    .about-layout,
-    .contact-layout {
-        gap: var(--space-xl);
-    }
-
-    .contact-info p {
-        margin-bottom: var(--space-lg);
-    }
-
-    .contact-form {
-        gap: var(--space-md);
-    }
-
-}
-
-@media (max-width: 480px) {
-    .project-pag-btn {
-        gap: 0.45rem;
-        padding: 0.55rem 0.75rem;
-    }
-
-    .project-pag-btn .project-pag-index {
-        font-size: 0.66rem;
-    }
-
-    .project-pag-btn .project-pag-name {
-        font-size: 0.8rem;
-    }
-
-    .slide-cta {
-        width: 100%;
-        justify-content: center;
-    }
-
-    .slide-cta .btn {
-        flex: 1 1 min(100%, 13rem);
-        justify-content: center;
-        min-height: 44px;
-        text-align: center;
-    }
-
-    .slide-tags {
-        justify-content: center;
-        gap: 0.45rem;
-    }
-
-    .showcase-container {
-        max-width: min(330px, 100%);
-    }
-}
-
-@media (max-width: 360px) {
-    .project-pag-btn .project-pag-name {
-        white-space: nowrap;
-    }
-
-    .project-pag-btn .project-pag-index {
-        display: inline-block;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .hero-slide,
-    .project-pag-btn,
-    .showcase-frame {
-        transition: none !important;
-    }
-
-    .project-pag-btn:hover,
-    .showcase-frame:hover {
-        transform: none !important;
-    }
-}
-
-/* Tech stack icons wait until the section is near (initSkillsIcons() in
-   main.js adds .is-near): about 40 small files otherwise compete with the
-   hero photo on slow mobile links. Gated on .js, so without script they load
-   as usual. */
-.js .skills-section:not(.is-near) .stack-logo {
-    background-image: none;
-    -webkit-mask: none;
-    mask: none;
-}
+.legal-page h1 { font-size: clamp(1.9rem, 6vw, 4rem); line-height: 1.1; margin: 0 0 42px; letter-spacing: -.055em }
+.legal-page h2 { font-size: 1.45rem; line-height: 1.28; letter-spacing: -.03em; margin: 36px 0 16px }
+.legal-page h3 { font-size: 1.15rem; line-height: 1.35; letter-spacing: -.02em; margin: 24px 0 16px }
+.legal-page :is(p,ul) { color: var(--body); margin: 0 0 1em }
+.legal-page a { color: var(--accent); text-decoration: underline; text-underline-offset: .15em }

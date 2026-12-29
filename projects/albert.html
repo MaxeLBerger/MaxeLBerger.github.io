@@ -1,46 +1,47 @@
 <!DOCTYPE html>
-<html lang="de" data-color-scheme="dark" data-project-theme="albert">
+<html lang="de" data-color-scheme="light" data-project-theme="albert">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Albert Royale: 3D-Battle-Royale mit lernendem KI-Gegner | Maximilian Haak</title>
     <meta name="description" content="Albert Royale: Ein 3D-Battle-Royale, in dem dein Albert per Behavior Cloning aus deinem Spielverhalten lernt. Three.js, TypeScript, selbstgebautes neuronales Netz, plus die ursprüngliche Java-Evolutionssimulation.">
     <meta name="author" content="Maximilian Haak">
-    <link rel="icon" href="../assets/img/favicons/faviconwhitegreen.png" type="image/png">
-    <link rel="stylesheet" href="../assets/css/main.css?v=20261114-art2">
-    <link rel="stylesheet" href="main.css?v=20261021-lean">
+    <script>
+        try {
+            if (localStorage.getItem('color-scheme') === 'dark') document.documentElement.dataset.colorScheme = 'dark';
+        } catch { /* Storage is optional. */ }
+    </script>
+    <link rel="icon" href="../assets/img/favicons/mh.svg">
+    <link rel="stylesheet" href="../assets/css/main.css?v=20261229-berge">
+    <link rel="stylesheet" href="main.css?v=20261229-berge">
+    <script src="../assets/js/projects-i18n.js?v=20261229-berge" defer></script>
+    <script defer src="../assets/js/main.js?v=20261229-berge"></script>
 </head>
-<body>
-    <nav id="navbar" aria-label="Hauptnavigation">
-        <div class="nav-container">
-            <a href="../index.html" class="nav-logo" aria-label="Startseite">
-                <span class="logo-text">Maximilian&#160;<span class="logo-accent">Haak</span></span>
-            </a>
-            <div class="nav-links" id="navLinks">
-                <a href="../index.html#projects" data-i18n="nav.portfolio">Portfolio</a>
+<body id="top">
+    <a class="skip" href="#content" data-i18n="skip">Zum Inhalt</a>
+    <header id="navbar">
+        <div class="wrap bar">
+            <a class="logo" href="../index.html#hero" aria-label="Maximilian Haak"><svg viewBox="49 9 420 420" aria-hidden="true"><use href="../assets/img/favicons/mh.svg#mark"/></svg></a>
+            <nav id="navLinks" aria-label="Hauptnavigation" data-i18n-aria-label="nav.label">
+                <a href="../index.html#hero" data-i18n="nav.home">Start</a>
+                <a href="../index.html#projects" aria-current="location" data-i18n="nav.portfolio">Projekte</a>
                 <a href="../index.html#about" data-i18n="nav.about">Über mich</a>
-                <a href="../index.html#skills" data-i18n="nav.tech">Tech Stack</a>
+                <a href="../index.html#skills">Tech Stack</a>
                 <a href="../index.html#services" data-i18n="nav.services">Leistungen</a>
-                <a href="../index.html#contact" data-i18n="nav.contact">Kontakt</a>
-            </div>
-            <div class="nav-actions">
-                <button id="langToggle" class="btn-icon" aria-label="Sprache wechseln" title="EN / DE">
-                    <span class="lang-label">EN</span>
+            </nav>
+            <div class="actions">
+                <button id="langToggle" aria-label="Switch to English"><span class="lang-label">EN</span></button>
+                <button id="themeToggle" aria-label="Farbschema wechseln" data-i18n-aria-label="theme">
+                    <svg class="moon" viewBox="0 0 24 24"><path d="M20.9 13A9 9 0 0 1 11 3.1a9 9 0 1 0 9.9 9.9Z"/></svg>
+                    <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5"/></svg>
                 </button>
-                <button id="themeToggle" class="btn-icon" aria-label="Theme wechseln">
-                    <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-                    <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-                </button>
-                <button class="menu-toggle" id="menuToggle" aria-label="Menü öffnen" aria-expanded="false">
-                    <span class="bar"></span>
-                    <span class="bar"></span>
-                    <span class="bar"></span>
-                </button>
+                <a href="../index.html#contact" class="pill"><span data-i18n="nav.contact">Kontakt</span> <svg viewBox="0 0 24 24" class="ne" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+                <button id="menuToggle" aria-label="Menü" data-i18n-aria-label="menu" aria-controls="navLinks" aria-expanded="false"><span></span><span></span></button>
             </div>
         </div>
-    </nav>
+    </header>
 
-    <main class="project-page">
+    <main id="content" class="project-page">
 
         <section class="project-hero">
             <div class="container">
@@ -157,19 +158,11 @@
         </div>
     </main>
 
-    <footer class="site-footer">
-        <div class="container">
-            <div class="footer-content">
-                <p>&copy; 2026 Maximilian Haak</p>
-                <div class="footer-links">
-                    <a href="../impressum.html" data-i18n="footer.impressum">Impressum</a>
-                    <a href="../datenschutz.html" data-i18n="footer.datenschutz">Datenschutz</a>
-                </div>
-            </div>
-        </div>
+    <footer class="wrap">
+        <span>© Maximilian Haak</span>
+        <a href="../impressum.html" data-i18n="footer.impressum">Impressum</a>
+        <a href="../datenschutz.html" data-i18n="footer.datenschutz">Datenschutz</a>
+        <a class="top" href="#top" aria-label="Nach oben" data-i18n-aria-label="top"><svg viewBox="0 0 24 24" class="up" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
     </footer>
-
-    <script src="../assets/js/projects-i18n.js?v=20261021-lean" defer></script>
-    <script src="../assets/js/main.js?v=20261114-hero2" defer></script>
 </body>
 </html>

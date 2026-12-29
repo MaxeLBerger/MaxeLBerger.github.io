@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="49 9 420 420">
+    <style>
+        :root { color: #151515 }
+        @media (prefers-color-scheme: dark) { :root { color: #faf9f6 } }
+    </style>
+    <defs>
+        <linearGradient id="ridge" x1="0" y1="0" x2="1" y2=".6">
+            <stop stop-color="#28b6fa"/>
+            <stop offset=".52" stop-color="#467cfa"/>
+            <stop offset="1" stop-color="#7960ed"/>
+        </linearGradient>
+    </defs>
+    <g id="mark" fill="currentColor">
+        <path fill="url(#ridge)" d="M91 211 159 84 193 145 261 12 318 127 347 75 431 228 401 228 347 130 317 182 261 72 182 220 153 220 179 172 159 138 107 233Z"/>
+        <path d="M57 429V193H87L161 351 236 193H266V429H236V264L170 402H151L87 264V429ZM299 193H329V302H431V193H461V429H431V331H329V429H299Z"/>
+    </g>
+</svg>
