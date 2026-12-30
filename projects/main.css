@@ -1,35 +1,3 @@
-/* ═══════════════════════════════════════════════
-   PROJEKT-DETAILSEITEN: Designsystem v3
-
-   Uebertraegt den ruhigen, editorialen Stil der Startseite auf die
-   Detailseiten. Bewusst NICHT mehr enthalten: Verlaufstitel, Pill-Badges,
-   Icon-Kaesten, Signalfarben-Chips, radiale Deko-Layer, boxige CTA-Karten.
-
-   Wird IMMER nach assets/css/main.css geladen und erweitert dessen Tokens.
-   Alles hier ist auf .project-page oder auf projektspezifische Klassen
-   begrenzt, damit die Startseite unberuehrt bleibt.
-   ═══════════════════════════════════════════════ */
-
-/* ─────────────────────────────────────────────
-   1. AKZENTFARBEN MIT GEPRUEFTEM KONTRAST
-
-   rgb(var(--theme-primary)) ist als Textfarbe nicht in jedem Theme
-   lesbar (danielbrecheis auf Dunkel: 2,3:1). Darum bekommt jede
-   Theme-Variante hier einen eigenen Textakzent, je einmal fuer Dunkel
-   und fuer Hell, jeweils nachgerechnet auf mindestens 4,5:1 gegen
-   --color-bg, gegen die Kartenflaechen und gegen den getoenten
-   Light-Mode-Hintergrund (Body-Radials mit 10 % Theme-Farbe).
-
-   Dasselbe Prinzip traegt main.css seit dem Umbau des Light mode als
-   --accent / --accent-ink. Hier bleibt --proj-accent bestehen, weil es
-   sechs Themes abdeckt, die es auf der Startseite nicht gibt.
-
-   --proj-on-accent ist die Schriftfarbe AUF der gefuellten Theme-Flaeche
-   (Primaerbutton). Sie ist seit dem Umbau schemaabhaengig: dunkel fuellt
-   der Button weiter mit rgb(var(--theme-primary)) und traegt die dunkle
-   Schrift, hell fuellt er mit --proj-accent, einer Tinte, auf der nur
-   Weiss lesbar ist.
-   ───────────────────────────────────────────── */
 :root {
     --proj-accent: #22d3ee;
     --proj-on-accent: #0b0d14;
@@ -69,13 +37,13 @@ html[data-color-scheme="light"][data-project-theme="soundoflvke"] { --proj-accen
 [data-project-theme="shookroko"] { --proj-accent: #a3e635; --proj-on-accent: #0b0d14; }
 html[data-color-scheme="light"][data-project-theme="shookroko"] { --proj-accent: #456f0d; }
 
-[data-project-theme="medieval"] { --proj-accent: #f28b8b; --proj-on-accent: #ffffff; }
+[data-project-theme="medieval"] { --proj-accent: #f28b8b; --proj-on-accent: #0b0d14; }
 html[data-color-scheme="light"][data-project-theme="medieval"] { --proj-accent: #a31515; }
 
 [data-project-theme="dogkennel"] { --proj-accent: #2dd4bf; --proj-on-accent: #0b0d14; }
 html[data-color-scheme="light"][data-project-theme="dogkennel"] { --proj-accent: #0a6259; }
 
-[data-project-theme="danielbrecheis"] { --proj-accent: #7ea8f8; --proj-on-accent: #ffffff; }
+[data-project-theme="danielbrecheis"] { --proj-accent: #7ea8f8; --proj-on-accent: #0b0d14; }
 html[data-color-scheme="light"][data-project-theme="danielbrecheis"] { --proj-accent: #1e40af; }
 
 [data-project-theme="kayaseeds"] { --proj-accent: #34d399; --proj-on-accent: #0b0d14; }
@@ -87,7 +55,7 @@ html[data-color-scheme="light"][data-project-theme="jkentertainment"] { --proj-a
 [data-project-theme="albert"] { --proj-accent: #7bc96f; --proj-on-accent: #0b0d14; }
 html[data-color-scheme="light"][data-project-theme="albert"] { --proj-accent: #276b30; }
 
-[data-project-theme="senihelp24"] { --proj-accent: #38bdf8; --proj-on-accent: #ffffff; }
+[data-project-theme="senihelp24"] { --proj-accent: #38bdf8; --proj-on-accent: #0b0d14; }
 html[data-color-scheme="light"][data-project-theme="senihelp24"] { --proj-accent: #0b5f78; }
 
 /* ─────────────────────────────────────────────
@@ -101,11 +69,31 @@ html[data-color-scheme="light"][data-project-theme="senihelp24"] { --proj-accent
     --proj-measure: 68ch;
     --proj-rhythm: clamp(2.5rem, 5vw, 4.5rem);
 
-    padding-top: var(--nav-height);
+    --space-sm: .5rem;
+    --space-md: 1rem;
+    --space-lg: 1.5rem;
+    --space-xl: 2rem;
+    --space-2xl: 3rem;
+    --font-size-xs: .75rem;
+    --font-size-sm: .875rem;
+    --font-size-base: 1rem;
+    --radius-md: .75rem;
+    --radius-full: 100px;
+    --shadow-card: 0 4px 24px #1215200c;
+    --duration-fast: .2s;
+    --ease-out: ease-out;
+    --color-text: var(--ink);
+    --color-text-secondary: var(--body);
+    --color-border: var(--line);
+    --color-surface: var(--surface);
+    --color-bg-elevated: var(--surface);
+    overflow-wrap: anywhere;
 }
 
-/* Der globale .container ist auf Detailseiten zu breit. */
+
 .project-page .container {
+    margin-inline: auto;
+    padding-inline: var(--space-xl);
     max-width: var(--proj-col);
 }
 
@@ -143,6 +131,10 @@ html[data-color-scheme="light"][data-project-theme="senihelp24"] { --proj-accent
    Klasse wie auf der Startseite, hier nur mit hoeherem Kontrast:
    --color-text-muted erreicht nur 3,2:1 (dunkel) und 4,4:1 (hell). */
 .project-page .section-tag {
+    font-size: .82rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
     color: var(--proj-quiet);
     margin-bottom: var(--space-sm);
 }
@@ -196,30 +188,22 @@ html[data-color-scheme="light"][data-project-theme="senihelp24"] { --proj-accent
     gap: var(--space-md);
 }
 
-/* Der Primaerbutton ist die einzige gefuellte Theme-Flaeche der Seite.
-   main.css leitet seine Fuellung aus --accent ab, das kennt aber nur die
-   14 Themes der Startseite; coha, imkerei, soundoflvke, dogkennel,
-   kayaseeds und jkentertainment gibt es nur hier. Deshalb fuellt der
-   Button auf Detailseiten mit --proj-accent, derselben Farbe, die auf der
-   Seite auch den Text traegt, und die Schrift kommt aus dem pro Schema
-   geprueften --proj-on-accent. */
-html[data-color-scheme] .project-page .btn-primary {
+.project-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 12px 22px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-full);
+    font-weight: 600;
+    font-size: .94rem;
+}
+.project-actions .btn-primary {
+    background: var(--proj-accent);
     color: var(--proj-on-accent);
+    border-color: transparent;
 }
-
-/* Nur im Light mode wechselt die Fuellung: main.css leitet sie aus
-   --accent ab, und das kennt nur die 14 Themes der Startseite. coha,
-   imkerei, soundoflvke, dogkennel, kayaseeds und jkentertainment gibt es
-   nur hier und wuerden sonst auf die Basisfarbe zurueckfallen. Der Dark
-   mode bleibt bewusst unangetastet auf --theme-primary. */
-html[data-color-scheme="light"] .project-page .btn-primary {
-    background: var(--proj-accent);
-}
-
-html[data-color-scheme="light"] .project-page .btn-primary:hover {
-    background: var(--proj-accent);
-    filter: brightness(0.92);
-}
+.project-actions .btn:hover { transform: translateY(-2px); border-color: var(--proj-accent) }
 
 /* ─────────────────────────────────────────────
    4. BILDER
@@ -232,8 +216,7 @@ html[data-color-scheme="light"] .project-page .btn-primary:hover {
     background: var(--color-bg-elevated);
 }
 
-/* Dieselbe Materialsprache wie auf der Startseite: weisse Flaeche,
-   Haarlinie, zweilagiger Schatten. */
+
 html[data-color-scheme="light"] .project-screenshot,
 html[data-color-scheme="light"] .gallery-item {
     border-radius: 18px;
@@ -250,6 +233,31 @@ html[data-color-scheme="light"] .tech-badge {
     display: block;
     width: 100%;
     height: auto;
+}
+
+.case-numbers {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 12px;
+    margin: clamp(24px, 3vw, 36px) 0 0;
+}
+.case-numbers div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px }
+.case-numbers dt { color: var(--body); font-size: clamp(13px,1.35vw,17px); line-height: 1.4; text-wrap: balance }
+.case-numbers dd { margin: 0; color: var(--proj-accent); font-size: clamp(30px,3.8vw,48px); line-height: 1; font-weight: 680; letter-spacing: -.05em }
+@media (max-width: 440px) {
+    .case-numbers { grid-template-columns: 1fr; gap: 14px }
+    .case-numbers div { flex-direction: row-reverse; align-items: center; gap: 14px }
+    .case-numbers dd { width: 3ch; font-size: 24px; font-variant-numeric: tabular-nums }
+    .case-numbers dt { font-size: 16px }
+}
+
+.phone-views { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(14px,3vw,36px); max-width: 780px; margin-top: var(--space-xl) }
+.phone-views figure { margin: 0 }
+.phone-views img { display: block; width: 100%; height: auto; border-radius: clamp(14px,2.4vw,26px); box-shadow: 0 0 0 1px var(--color-border), var(--shadow-card) }
+.phone-views figcaption { margin-top: 14px; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: 1.5 }
+@media (max-width: 560px) {
+    .phone-views { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--space-lg) * -1); padding: 2px var(--space-lg) 10px }
+    .phone-views figure { flex: 0 0 64%; scroll-snap-align: center }
 }
 
 .project-gallery {

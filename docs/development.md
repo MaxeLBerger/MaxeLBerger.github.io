@@ -38,8 +38,8 @@ exception, `git commit --no-verify` skips it.
 ### CSS
 
 - Use CSS custom properties from `:root` (design tokens).
-- Theme overrides go under `[data-project-theme="..."]`.
-- Light-mode overrides go under `html[data-color-scheme="light"]`.
+- Accent colours of detail pages go under `[data-project-theme="..."]` in `projects/main.css`.
+- Light is the default; dark overrides go under `[data-color-scheme="dark"]`.
 - Mobile-first media queries.
 - No inline `style="..."` for state changes: use CSS classes
   (`.is-success`, `.is-error`, `.active`, …).
@@ -71,27 +71,18 @@ When adding or changing visible text:
 
 ### Add a new project
 
-1. Add a new `.hero-slide` to `#projects` in [index.html](../index.html) with
-   a new `data-theme`.
-2. Add a new `.project-nav-btn` to the slider tablist.
-3. Add the project image to `assets/img/projects/` (WebP, < 300 KB), run
-   `python tools/responsive-images.py assets/img/projects/<slug>.webp` for the
-   `-800` / `-1200` variants, and write the `<img>` like its neighbours: with
-   `data-src` / `data-srcset` / `sizes` instead of `src`, so it only loads when
-   the slide is chosen.
-4. Add a color theme block to [assets/css/main.css](../assets/css/main.css) under
-   `[data-project-theme="..."]`.
-5. Add `slide.<project>.t1/t2/t3/desc/cta1/cta2/badge/tag1/tag2/tag3` keys
-   to both `translations.de` and `translations.en` in [assets/js/main.js](../assets/js/main.js).
-6. Add the project slug to `COLOR_THEMES` in `assets/js/main.js` if it gets a picker
-   swatch.
-7. Create `projects/<slug>.html` for the detail page.
-8. Test locally and push.
+1. Copy an `<article>` in `#work` in [index.html](../index.html), set `data-kind` and give card and dialog matching ids.
+2. Add the image to `assets/img/projects/` (WebP, < 300 KB), run
+   `python tools/responsive-images.py assets/img/projects/<slug>.webp` and copy `srcset` / `sizes` from a neighbouring card.
+3. Add the cover class to one of the four `--land` rules in [assets/css/main.css](../assets/css/main.css).
+4. Add `<slug>.type`, `<slug>.text` and `<slug>.alt` to both dictionaries in [assets/js/main.js](../assets/js/main.js).
+5. Optional: create `projects/<slug>.html`, put its texts in `assets/js/projects-i18n.js` and add it to `sitemap.xml`.
+6. Test locally in light, dark and on a phone width.
 
 ### Update an image
 
 - Optimize first (WebP, < 300 KB).
-- Update the `<img src>` (or `data-src`) reference in `index.html` and any project detail page.
+- Update the `<img src>` reference in `index.html` and any project detail page.
 - Regenerate its width variants with `python tools/responsive-images.py <file>`
   so `srcset` never serves the old picture.
 - Delete the old image from `assets/img/`.
@@ -115,14 +106,14 @@ Update **both** the inline HTML default **and** both language objects in
 - ❌ Don't add tracking, analytics, or third-party scripts without updating
   `datenschutz.html`.
 
-## Contact and privacy baseline (1 October 2026)
+## Contact and privacy baseline
 
-The website presents individually scoped work without public package prices. Keep the German
+The website names one starting price (see "Price and scope" in [architecture.md](architecture.md)). Keep the German
 HTML and DE/EN translations aligned. The old price artwork was removed and is only in git
 history (tools/archive/pay-packets/).
 
-Inter is served locally with its license notice in assets/fonts/. Animations use the
-browser's Web Animations API, no third-party library. The contact form only prepares an email in the visitor's email app.
+Inter is served locally with its license notice in assets/fonts/. Animations are
+plain CSS, no third-party library. The contact form only prepares an email in the visitor's email app.
 There is no analytics integration, external font loading, form service or consent banner.
 Language and appearance preferences are stored only after the visitor actively selects them.
 If any data processing changes, update datenschutz.html to match before publishing.
