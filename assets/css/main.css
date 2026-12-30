@@ -474,7 +474,7 @@ h3 { font-size: clamp(26px,3vw,40px); letter-spacing: -.05em; line-height: 1.1; 
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 1;
+    aspect-ratio: 4 / 5;
     object-fit: cover;
     object-position: 50% 66%;
     border-radius: 16px;
@@ -897,9 +897,6 @@ footer { border-top: 1px solid var(--line); display: flex; align-items: center; 
 footer span { margin-right: auto }
 .up { transform: rotate(-90deg) }
 
-@media (max-width: 1200px) {
-    #about > img { aspect-ratio: 4 / 5 }
-}
 @media (max-width: 1100px) {
     :root { --page-width: 89% }
     .portrait { width: 96%; justify-self: end }
@@ -932,7 +929,7 @@ footer span { margin-right: auto }
     #about { grid-template-rows: min-content min-content 1fr }
     #about > img { grid-row: 1 / 4; height: 100%; max-height: 51vw; contain: size; aspect-ratio: auto }
     .story { display: contents }
-    .story > p:last-of-type { grid-column: 1 / -1 }
+    .story > p:nth-of-type(n+3) { grid-column: 1 / -1 }
 }
 @media (max-width: 800px) {
     #filters:not([hidden]) + #work { grid-template-columns: repeat(2,minmax(0,1fr)) }
