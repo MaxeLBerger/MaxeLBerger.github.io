@@ -46,7 +46,7 @@ entry back on launch.
 | Project | Type | Detail page |
 |---------|------|-------------|
 | Albert Royale | 3D game with a self-built neural net | [albert.html](projects/albert.html) |
-| ChartCombo (key `capitalcombo`) | Trading research and execution platform | none |
+| ChartCombo (key `capitalcombo`) | Trading research and execution platform; links to the public page at auris-trading.com/start, the root redirects to the login. Images: that page and its product view with historical prices and demo data | none |
 | Aurevia | Game concept, playable prototype in progress | none |
 | E46 Studio | Desktop app (Electron) | [e46-studio.html](projects/e46-studio.html) |
 | Haakly | Self-hosted CMS | none |
